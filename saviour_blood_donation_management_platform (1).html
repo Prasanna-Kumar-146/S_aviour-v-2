@@ -1,0 +1,2892 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Saviour 🩸 | Blood Donation & Management Platform</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- assets/theme.css -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            brand: ['"Cinzel Decorative"', 'serif']
+          },
+          colors: {
+            primary: {
+              DEFAULT: '#DC2626',
+              hover: '#B91C1C',
+              soft: '#FEE2E2',
+              border: '#FECACA'
+            },
+            accent: {
+              DEFAULT: '#2563EB',
+              hover: '#1D4ED8',
+              soft: '#DBEAFE'
+            },
+            success: {
+              DEFAULT: '#16A34A',
+              hover: '#15803D',
+              soft: '#DCFCE7'
+            },
+            canvas: '#F8FAFC',
+            ink: {
+              DEFAULT: '#334155',
+              dark: '#0F172A',
+              muted: '#64748B'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #F8FAFC;
+      color: #334155;
+      overflow-x: hidden;
+    }
+
+    .healthcare-bg-pattern {
+      background-color: #F8FAFC;
+      background-image:
+        radial-gradient(circle at 12% 10%, rgba(220, 38, 38, 0.045), transparent 38%),
+        radial-gradient(circle at 88% 85%, rgba(37, 99, 235, 0.045), transparent 42%),
+        url("data:image/svg+xml,%3Csvg width='160' height='160' viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cpath d='M40 24c0 0-9 12-9 18a9 9 0 0 0 18 0c0-6-9-18-9-18z' fill='%23DC2626' fill-opacity='0.04'/%3E%3Cpath d='M120 38v14M113 45h14' stroke='%232563EB' stroke-opacity='0.045' stroke-width='2.5' stroke-linecap='round'/%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    .health-card {
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      box-shadow: 0 4px 20px -6px rgba(15, 23, 42, 0.06);
+    }
+
+    .health-card-soft-red {
+      background: linear-gradient(145deg, #FFFFFF, #FEF2F2);
+      border: 1px solid #FECACA;
+      box-shadow: 0 6px 24px -8px rgba(220, 38, 38, 0.08);
+    }
+
+    @keyframes pulseUrgent {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.35); }
+      50% { box-shadow: 0 0 0 7px rgba(220, 38, 38, 0); }
+    }
+    .urgent-pulse {
+      animation: pulseUrgent 2s infinite;
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #F1F5F9; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+  </style>
+</head>
+<body class="healthcare-bg-pattern min-h-screen flex flex-col selection:bg-primary selection:text-white">
+
+  <!-- components/toastBanner.js -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2.5 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- ==================== pages/authGatePage.js (PUBLIC STATS + AUTH, ZERO DEMO DATA) ==================== -->
+  <div id="authGatePage" class="min-h-screen flex flex-col justify-center items-center px-4 py-10 relative">
+    <div class="max-w-5xl w-full space-y-8">
+      <!-- Brand Header -->
+      <div class="text-center space-y-3">
+        <div class="inline-flex items-center justify-center w-20 h-20 rounded-3xl bg-white border border-primary-border shadow-lg shadow-red-100 mx-auto">
+          <svg class="w-12 h-12" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M32 6L10 15V31C10 45.5 19.4 58.6 32 62C44.6 58.6 54 45.5 54 31V15L32 6Z" fill="#FEF2F2" stroke="#DC2626" stroke-width="2.8"/>
+            <path d="M32 43C32 43 20 34.8 20 26.5C20 22.9 22.8 20 26.3 20C28.5 20 30.6 21.1 32 22.9C33.4 21.1 35.5 20 37.7 20C41.2 20 44 22.9 44 26.5C44 34.8 32 43 32 43Z" fill="#DC2626"/>
+            <path d="M16 36C18 43 24 49 30 51M48 36C46 43 40 49 34 51" stroke="#2563EB" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="flex items-baseline justify-center gap-1.5">
+          <h1 class="font-brand tracking-wide select-none">
+            <span class="text-5xl sm:text-7xl font-black text-primary">S</span><span class="text-3xl sm:text-5xl font-bold text-ink-dark tracking-normal">aviour</span>
+          </h1>
+          <span class="text-2xl sm:text-3xl">🩸</span>
+        </div>
+        <p class="text-sm sm:text-base text-ink-muted max-w-xl mx-auto">
+          Healthcare-Grade Blood Donation &amp; Emergency Management System. Privacy-first donor matching with automated SMS &amp; WhatsApp alerts.
+        </p>
+      </div>
+
+      <!-- PUBLIC PLATFORM IMPACT STATISTICS (VISIBLE TO ALL VISITORS) -->
+      <div class="health-card rounded-3xl p-5 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-success"></span>
+            <h2 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-ink-dark">📊 Live Public Platform Impact</h2>
+          </div>
+          <span class="text-[11px] font-semibold text-ink-muted">🔒 Personal user records remain private &amp; protected</span>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 text-center">
+          <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80">
+            <p class="text-lg">👥</p>
+            <p class="text-xl sm:text-2xl font-black text-ink-dark stat-total-users">0</p>
+            <p class="text-[11px] font-semibold text-ink-muted">Registered Users</p>
+          </div>
+          <div class="p-3 rounded-2xl bg-primary-soft/50 border border-primary-border">
+            <p class="text-lg">❤️</p>
+            <p class="text-xl sm:text-2xl font-black text-primary stat-total-donors">0</p>
+            <p class="text-[11px] font-semibold text-ink-muted">Total Donors</p>
+          </div>
+          <div class="p-3 rounded-2xl bg-accent-soft/60 border border-blue-200">
+            <p class="text-lg">🏥</p>
+            <p class="text-xl sm:text-2xl font-black text-accent stat-total-receivers">0</p>
+            <p class="text-[11px] font-semibold text-ink-muted">Total Receivers</p>
+          </div>
+          <div class="p-3 rounded-2xl bg-amber-50 border border-amber-200">
+            <p class="text-lg">🩸</p>
+            <p class="text-xl sm:text-2xl font-black text-amber-700 stat-requests">0</p>
+            <p class="text-[11px] font-semibold text-ink-muted">Blood Requests</p>
+          </div>
+          <div class="p-3 rounded-2xl bg-success-soft/60 border border-green-200">
+            <p class="text-lg">✅</p>
+            <p class="text-xl sm:text-2xl font-black text-success stat-donations">0</p>
+            <p class="text-[11px] font-semibold text-ink-muted">Donations Done</p>
+          </div>
+          <div class="p-3 rounded-2xl bg-success-soft border border-green-300">
+            <p class="text-lg">🏆</p>
+            <p class="text-xl sm:text-2xl font-black text-success stat-lives">0</p>
+            <p class="text-[11px] font-semibold text-ink-muted">Lives Saved</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 1: ENTRY CHOICE CARDS -->
+      <div id="entryChoiceView" class="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-3xl mx-auto">
+        <!-- Sign In Card -->
+        <div class="health-card rounded-3xl p-7 flex flex-col justify-between space-y-6 hover:border-accent/50 transition-all">
+          <div class="space-y-3">
+            <div class="w-12 h-12 rounded-2xl bg-accent-soft text-accent flex items-center justify-center text-2xl">
+              🔑
+            </div>
+            <h2 class="text-2xl font-extrabold text-ink-dark">Sign In</h2>
+            <p class="text-xs sm:text-sm text-ink-muted leading-relaxed">
+              Already registered in <strong class="text-ink-dark">Saviour</strong>? Sign in using your registered Mobile Number, Email Address, or unique User ID.
+            </p>
+          </div>
+          <button onclick="showAuthStep('signin')" class="w-full py-3.5 rounded-2xl bg-accent hover:bg-accent-hover text-white font-bold text-sm shadow-md shadow-blue-600/20 transition-all flex items-center justify-center gap-2">
+            <span>Sign In to Personal Portal</span> <span>→</span>
+          </button>
+        </div>
+
+        <!-- Sign Up Card -->
+        <div class="health-card-soft-red rounded-3xl p-7 flex flex-col justify-between space-y-6">
+          <div class="space-y-3">
+            <div class="w-12 h-12 rounded-2xl bg-primary-soft text-primary flex items-center justify-center text-2xl">
+              🩸
+            </div>
+            <h2 class="text-2xl font-extrabold text-ink-dark">New Registration</h2>
+            <p class="text-xs sm:text-sm text-ink leading-relaxed">
+              Register as a <strong class="text-ink-dark">Donor</strong>, <strong class="text-ink-dark">Receiver</strong>, or <strong class="text-ink-dark">Both</strong> in 3 guided steps with SMS &amp; WhatsApp confirmation.
+            </p>
+          </div>
+          <button onclick="showAuthStep('signup')" class="w-full py-3.5 rounded-2xl bg-primary hover:bg-primary-hover text-white font-extrabold text-sm shadow-md shadow-red-600/20 transition-all flex items-center justify-center gap-2">
+            <span>Register Now (3 Steps)</span> <span>✨</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- STEP 2A: DEDICATED SIGN IN VIEW -->
+      <div id="signInStepView" class="hidden max-w-md mx-auto health-card rounded-3xl p-7 space-y-5">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <h2 class="text-xl font-extrabold text-ink-dark flex items-center gap-2"><span>🔑</span> Member Sign In</h2>
+          <button onclick="showAuthStep('choice')" class="text-xs font-bold text-ink-muted hover:text-ink-dark">← Back</button>
+        </div>
+        <p class="text-xs text-ink-muted">Enter your registered 10-digit Mobile Number, Email Address, or User ID (e.g., <code class="font-mono">SAV-2026-XXXX</code>).</p>
+
+        <form onsubmit="handleSignInSubmit(event)" class="space-y-4">
+          <div>
+            <label class="block text-xs font-bold text-ink-dark mb-1.5">Mobile / Email / User ID *</label>
+            <input type="text" id="loginIdentifier" required placeholder="e.g., 9876543210 or SAV-2026-1234"
+              class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-sm text-ink-dark focus:outline-none focus:border-accent focus:bg-white" />
+          </div>
+          <p id="loginErrorMsg" class="text-xs text-primary font-bold hidden"></p>
+          <button type="submit" class="w-full py-3.5 rounded-2xl bg-accent hover:bg-accent-hover text-white font-extrabold text-sm shadow-md shadow-blue-600/20 transition-all">
+            Access Personal Dashboard →
+          </button>
+        </form>
+      </div>
+
+      <!-- STEP 2B: 3-STEP GUIDED REGISTRATION WIZARD -->
+      <div id="signUpStepView" class="hidden max-w-2xl mx-auto health-card rounded-3xl p-6 sm:p-8 space-y-6">
+        <div class="flex items-center justify-between border-b border-slate-200 pb-4">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-ink-dark">🩸 New Member Registration</h2>
+            <p class="text-xs text-ink-muted mt-0.5">Complete all 3 steps to generate your verified Saviour ID.</p>
+          </div>
+          <button onclick="showAuthStep('choice')" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-ink-dark">← Back</button>
+        </div>
+
+        <!-- Wizard Progress Bar -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-bold text-ink-dark" id="regStepLabel">Step 1 of 3: Role &amp; Identity</span>
+            <div class="flex items-center gap-1.5">
+              <span id="regStepBadge-1" class="px-2.5 py-1 rounded-full bg-primary text-white font-bold">1. Identity</span>
+              <span id="regStepBadge-2" class="px-2.5 py-1 rounded-full bg-slate-100 text-ink-muted font-semibold">2. Contact</span>
+              <span id="regStepBadge-3" class="px-2.5 py-1 rounded-full bg-slate-100 text-ink-muted font-semibold">3. Screening</span>
+            </div>
+          </div>
+          <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
+            <div id="regProgressBar" class="h-full bg-primary transition-all duration-300" style="width: 33%"></div>
+          </div>
+        </div>
+
+        <p id="regErrorMsg" class="text-xs text-primary font-bold bg-primary-soft p-3 rounded-xl border border-primary-border hidden"></p>
+
+        <form id="registrationForm" onsubmit="handleRegisterUser(event)" class="space-y-5">
+          <!-- Step 1: Role & Personal Identity -->
+          <div id="regStepPanel-1" class="space-y-4">
+            <div>
+              <label class="block text-xs font-bold text-ink-dark mb-1.5">Registration Role *</label>
+              <select id="regRole" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-sm text-ink-dark font-bold focus:outline-none focus:border-primary">
+                <option value="Donor">🩸 Blood Donor (Willing to donate blood)</option>
+                <option value="Receiver">🏥 Blood Receiver (Requesting for patient/self)</option>
+                <option value="Both">🤝 Both (Donor &amp; Receiver)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-ink-dark mb-1.5">Full Name *</label>
+              <input type="text" id="regName" placeholder="Enter your full name"
+                class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-sm text-ink-dark focus:outline-none focus:border-primary focus:bg-white" />
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-ink-dark mb-1.5">Date of Birth *</label>
+                <input type="date" id="regDob" onchange="calculateAgeFromDob()"
+                  class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-ink-dark focus:outline-none focus:border-primary" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-ink-dark mb-1.5">Age (18–65 yrs) *</label>
+                <input type="number" id="regAge" min="18" max="65" placeholder="Age"
+                  class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-ink-dark font-bold focus:outline-none focus:border-primary" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-ink-dark mb-1.5">Gender *</label>
+                <select id="regGender" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-ink-dark font-semibold focus:outline-none focus:border-primary">
+                  <option value="Male">Male (&gt; 60d gap)</option>
+                  <option value="Female">Female (&gt; 120d gap)</option>
+                </select>
+              </div>
+            </div>
+            <div class="pt-2 flex justify-end">
+              <button type="button" onclick="nextRegStep(2)" class="px-6 py-3 rounded-2xl bg-primary hover:bg-primary-hover text-white font-bold text-sm shadow-md shadow-red-600/20">
+                Next: Contact &amp; Location →
+              </button>
+            </div>
+          </div>
+
+          <!-- Step 2: Contact & Location -->
+          <div id="regStepPanel-2" class="hidden space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-ink-dark mb-1.5">Mobile Number (10 digits, 6–9) *</label>
+                <input type="tel" id="regPhone" maxlength="10" placeholder="e.g., 9876543210"
+                  class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-sm text-ink-dark focus:outline-none focus:border-primary focus:bg-white" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-ink-dark mb-1.5">Email Address *</label>
+                <input type="email" id="regEmail" placeholder="name@example.com"
+                  class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-sm text-ink-dark focus:outline-none focus:border-primary focus:bg-white" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-ink-dark mb-1.5">Place / City / Address of Stay *</label>
+              <input type="text" id="regAddress" placeholder="e.g., Brodipet, Guntur"
+                class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-sm text-ink-dark focus:outline-none focus:border-primary focus:bg-white" />
+            </div>
+            <div class="pt-2 flex items-center justify-between gap-3">
+              <button type="button" onclick="prevRegStep(1)" class="px-5 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-ink font-semibold text-sm">
+                ← Previous
+              </button>
+              <button type="button" onclick="nextRegStep(3)" class="px-6 py-3 rounded-2xl bg-primary hover:bg-primary-hover text-white font-bold text-sm shadow-md shadow-red-600/20">
+                Next: Blood &amp; Screening →
+              </button>
+            </div>
+          </div>
+
+          <!-- Step 3: Blood Group & Clinical Screening -->
+          <div id="regStepPanel-3" class="hidden space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-ink-dark mb-1.5">Blood Group *</label>
+                <select id="regBlood" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-sm text-primary font-extrabold focus:outline-none focus:border-primary">
+                  <option value="O+">O+</option>
+                  <option value="O-">O-</option>
+                  <option value="A+">A+</option>
+                  <option value="A-">A-</option>
+                  <option value="B+">B+</option>
+                  <option value="B-">B-</option>
+                  <option value="AB+">AB+</option>
+                  <option value="AB-">AB-</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-ink-dark mb-1.5">Last Blood Donated Date (Optional)</label>
+                <input type="date" id="regLastDonatedDate"
+                  class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-sm text-ink-dark focus:outline-none focus:border-primary" />
+              </div>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5 text-xs">
+              <p class="font-bold text-ink-dark">🩺 Clinical Eligibility Screening:</p>
+              <label class="flex items-center justify-between gap-2 text-ink">
+                <span>1. Any transmissible disease or major chronic illness?</span>
+                <select id="regTransmission" class="bg-white border border-slate-300 rounded-lg px-2.5 py-1 font-bold text-ink-dark">
+                  <option value="no">No</option>
+                  <option value="yes">Yes</option>
+                </select>
+              </label>
+              <label class="flex items-center justify-between gap-2 text-ink">
+                <span>2. Fever or high-dose antibiotics in the last 30 days?</span>
+                <select id="regFeverMeds" class="bg-white border border-slate-300 rounded-lg px-2.5 py-1 font-bold text-ink-dark">
+                  <option value="no">No</option>
+                  <option value="yes">Yes</option>
+                </select>
+              </label>
+              <label class="flex items-center justify-between gap-2 text-ink">
+                <span>3. Consumed alcohol/drugs within the last 36 hours?</span>
+                <select id="regAlcohol36" class="bg-white border border-slate-300 rounded-lg px-2.5 py-1 font-bold text-ink-dark">
+                  <option value="no">No</option>
+                  <option value="yes">Yes</option>
+                </select>
+              </label>
+              <label class="flex items-center gap-2 text-success font-bold pt-2 border-t border-slate-200 cursor-pointer">
+                <input type="checkbox" id="regWhatsapp" checked class="accent-primary w-4 h-4" />
+                <span>Enable instant SMS &amp; WhatsApp emergency notifications</span>
+              </label>
+            </div>
+
+            <div class="pt-2 flex items-center justify-between gap-3">
+              <button type="button" onclick="prevRegStep(2)" class="px-5 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-ink font-semibold text-sm">
+                ← Previous
+              </button>
+              <button type="submit" class="flex-1 py-3.5 rounded-2xl bg-primary hover:bg-primary-hover text-white font-extrabold text-sm shadow-md shadow-red-600/20">
+                ✅ Complete Registration &amp; Generate ID
+              </button>
+            </div>
+          </div>
+
+          <!-- Step 4: Registration Confirmation -->
+          <div id="regStepPanel-4" class="hidden text-center py-4 space-y-4">
+            <div class="w-16 h-16 rounded-full bg-success-soft text-success flex items-center justify-center text-3xl mx-auto">🎉</div>
+            <h3 class="text-2xl font-black text-ink-dark">Registration Verified!</h3>
+            <p class="text-xs text-ink-muted max-w-md mx-auto">Your personal profile is securely stored and ready for emergency matching.</p>
+            <div class="p-4 rounded-2xl bg-slate-50 border border-primary-border max-w-sm mx-auto space-y-1">
+              <p class="text-[11px] uppercase tracking-wider text-ink-muted font-bold">Assigned User ID</p>
+              <p class="text-2xl font-mono font-black text-primary" id="confirmedDonorIdDisplay">SAV-2026-0000</p>
+              <p class="text-xs text-ink-dark font-semibold" id="confirmedUserSummary">User • Role • Blood Group</p>
+              <p class="text-[11px] text-success font-bold pt-1">📱 SMS &amp; WhatsApp Confirmation Sent</p>
+            </div>
+            <button type="button" onclick="completeRegistrationRedirect()" class="w-full py-3.5 rounded-2xl bg-primary hover:bg-primary-hover text-white font-extrabold text-sm shadow-md shadow-red-600/20 transition-all">
+              Continue to Personal Dashboard →
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Developer / Admin Discrete Portal Access Link -->
+      <div class="text-center">
+        <button onclick="openAdminAuthModal()" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white hover:bg-slate-100 border border-slate-200 text-xs font-bold text-ink-muted hover:text-ink-dark transition-all">
+          <span>🛡️</span>
+          <span>Developer / Admin Restricted Access</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN AUTHENTICATED USER SHELL (pages/userPortalPage.js) ==================== -->
+  <div id="authenticatedAppShell" class="hidden flex-1 flex flex-col">
+    <!-- components/navbar.js -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('dashboard')">
+          <div class="w-11 h-11 rounded-2xl bg-primary-soft/60 border border-primary-border flex items-center justify-center">
+            <svg class="w-7 h-7" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M32 6L10 15V31C10 45.5 19.4 58.6 32 62C44.6 58.6 54 45.5 54 31V15L32 6Z" fill="#FEF2F2" stroke="#DC2626" stroke-width="2.8"/>
+              <path d="M32 43C32 43 20 34.8 20 26.5C20 22.9 22.8 20 26.3 20C28.5 20 30.6 21.1 32 22.9C33.4 21.1 35.5 20 37.7 20C41.2 20 44 22.9 44 26.5C44 34.8 32 43 32 43Z" fill="#DC2626"/>
+              <path d="M16 36C18 43 24 49 30 51M48 36C46 43 40 49 34 51" stroke="#2563EB" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-baseline gap-1.5">
+              <h1 class="font-brand leading-none select-none">
+                <span class="text-3xl sm:text-4xl font-black text-primary">S</span><span class="text-xl sm:text-2xl font-bold text-ink-dark tracking-normal">aviour</span>
+              </h1>
+              <span class="text-base">🩸</span>
+            </div>
+            <p class="text-[11px] text-ink-muted font-medium tracking-wide mt-0.5">Blood Donation &amp; Emergency Management</p>
+          </div>
+        </div>
+
+        <nav class="hidden lg:flex items-center bg-slate-100 p-1.5 rounded-2xl border border-slate-200 gap-1" id="desktopNav">
+          <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn px-3.5 py-2 rounded-xl text-xs font-bold transition-all bg-primary text-white shadow-sm">
+            🏠 My Dashboard
+          </button>
+          <button onclick="switchTab('donate')" data-tab="donate" class="nav-btn px-3.5 py-2 rounded-xl text-xs font-semibold text-ink hover:text-ink-dark hover:bg-white transition-all">
+            🩸 Compatible Matches (<span class="nav-match-count">0</span>)
+          </button>
+          <button onclick="switchTab('request')" data-tab="request" class="nav-btn px-3.5 py-2 rounded-xl text-xs font-semibold text-ink hover:text-ink-dark hover:bg-white transition-all">
+            🚨 Request Blood
+          </button>
+          <button onclick="switchTab('comms')" data-tab="comms" class="nav-btn px-3.5 py-2 rounded-xl text-xs font-semibold text-ink hover:text-ink-dark hover:bg-white transition-all">
+            📱 SMS &amp; WhatsApp (<span class="nav-sms-count">0</span>)
+          </button>
+          <button onclick="switchTab('profile')" data-tab="profile" class="nav-btn px-3.5 py-2 rounded-xl text-xs font-semibold text-ink hover:text-ink-dark hover:bg-white transition-all">
+            👤 Profile &amp; History
+          </button>
+        </nav>
+
+        <div class="flex items-center gap-2">
+          <div id="headerUserBadge" class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+            <span class="w-2 h-2 rounded-full bg-success"></span>
+            <span class="text-ink-dark font-bold" id="headerUserName">User</span>
+            <span class="px-1.5 py-0.5 rounded bg-primary-soft text-primary font-extrabold" id="headerUserBlood">O+</span>
+            <span class="text-[10px] font-mono text-ink-muted" id="headerDonorId">SAV-2026-0000</span>
+          </div>
+          <button onclick="openAdminAuthModal()" title="Developer / Admin Only" class="px-3 py-2 rounded-xl bg-slate-50 hover:bg-slate-200 text-ink-muted hover:text-ink-dark border border-slate-200 text-xs font-bold transition-all">
+            🔒 Admin
+          </button>
+          <button onclick="logoutUser()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-primary text-ink-dark hover:text-white border border-slate-200 text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5">
+            <span>🚪</span>
+            <span>Logout</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="lg:hidden flex overflow-x-auto px-3 py-2 gap-1.5 border-t border-slate-100 bg-slate-50">
+        <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-bold bg-primary text-white">
+          🏠 Dashboard
+        </button>
+        <button onclick="switchTab('donate')" data-tab="donate" class="nav-btn whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-semibold text-ink bg-white border border-slate-200">
+          🩸 Matches (<span class="nav-match-count">0</span>)
+        </button>
+        <button onclick="switchTab('request')" data-tab="request" class="nav-btn whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-semibold text-ink bg-white border border-slate-200">
+          🚨 Request
+        </button>
+        <button onclick="switchTab('comms')" data-tab="comms" class="nav-btn whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-semibold text-ink bg-white border border-slate-200">
+          📱 SMS/WA
+        </button>
+        <button onclick="switchTab('profile')" data-tab="profile" class="nav-btn whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-semibold text-ink bg-white border border-slate-200">
+          👤 Profile
+        </button>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+      <!-- TAB 1: INDIVIDUAL USER DASHBOARD & PUBLIC IMPACT -->
+      <section id="tab-dashboard" class="tab-section space-y-6">
+        <div class="health-card rounded-3xl p-5 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3.5">
+              <div class="w-14 h-14 rounded-2xl bg-primary-soft border border-primary-border flex items-center justify-center text-2xl font-black text-primary" id="dashBloodGroup">
+                O+
+              </div>
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="text-[10px] font-bold uppercase tracking-widest text-primary">Personal Member Dashboard</span>
+                  <span id="dashRoleBadge" class="px-2 py-0.5 rounded-md bg-accent-soft text-accent text-[10px] font-bold">Donor</span>
+                </div>
+                <h2 class="text-lg sm:text-xl font-extrabold text-ink-dark flex items-center gap-2">
+                  <span id="dashUserName">User</span>
+                  <span class="text-xs font-mono text-ink-muted" id="dashDonorId">SAV-2026-0000</span>
+                </h2>
+                <p class="text-xs text-ink-muted">
+                  📍 <span id="dashUserLocation">Location</span> • <span id="dashGender">Male</span> • Last Donation: <strong class="text-ink-dark" id="dashDaysAgo">Never</strong> (<span id="dashGapRule">&gt; 60 Days</span>)
+                </p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2.5">
+              <span id="dashEligibilityBadge" class="px-3 py-1.5 rounded-full text-xs font-bold bg-success-soft text-success border border-green-200">
+                ✅ Eligible to Donate
+              </span>
+              <button onclick="switchTab('profile')" class="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-ink-dark">
+                My Profile &amp; Screening →
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-5 pt-5 border-t border-slate-100">
+            <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70">
+              <p class="text-[11px] font-bold text-ink-muted uppercase">My Requests</p>
+              <p class="text-2xl font-black text-accent mt-0.5" id="myPersonalRequestsCount">0</p>
+              <p class="text-[11px] text-ink-muted">Submitted by you</p>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70">
+              <p class="text-[11px] font-bold text-ink-muted uppercase">Matches Found</p>
+              <p class="text-2xl font-black text-primary mt-0.5" id="myPersonalMatchesCount">0</p>
+              <p class="text-[11px] text-ink-muted">Compatible &amp; nearby</p>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70">
+              <p class="text-[11px] font-bold text-ink-muted uppercase">Donations Completed</p>
+              <p class="text-2xl font-black text-success mt-0.5" id="myPersonalDonationsCount">0</p>
+              <p class="text-[11px] text-ink-muted">Units donated by you</p>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-success-soft/50 border border-green-200">
+              <p class="text-[11px] font-bold text-success uppercase">Lives Helped 🏆</p>
+              <p class="text-2xl font-black text-success mt-0.5" id="myPersonalLivesHelped">0</p>
+              <p class="text-[11px] text-ink-muted">Component impact (3x)</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div onclick="switchTab('donate')" class="cursor-pointer health-card rounded-3xl p-5 hover:border-primary transition-all flex flex-col justify-between space-y-4 group">
+            <div class="space-y-1.5">
+              <div class="w-10 h-10 rounded-xl bg-primary-soft text-primary flex items-center justify-center text-xl">🩸</div>
+              <h3 class="text-base font-extrabold text-ink-dark group-hover:text-primary transition-colors">1. Compatible Matches</h3>
+              <p class="text-xs text-ink-muted">View only requests compatible with your blood group (<strong class="text-primary" id="cardMatchBlood">O+</strong>) and availability.</p>
+            </div>
+            <span class="text-xs font-bold text-primary">View My Matches (<span class="nav-match-count">0</span>) →</span>
+          </div>
+
+          <div onclick="switchTab('request')" class="cursor-pointer health-card-soft-red rounded-3xl p-5 hover:border-primary transition-all flex flex-col justify-between space-y-4 group">
+            <div class="space-y-1.5">
+              <div class="w-10 h-10 rounded-xl bg-primary text-white flex items-center justify-center text-xl">🚨</div>
+              <h3 class="text-base font-extrabold text-ink-dark">2. Request Blood</h3>
+              <p class="text-xs text-ink">Post a 3-step emergency blood request with automatic urgency escalation, SMS &amp; WhatsApp alerts.</p>
+            </div>
+            <span class="text-xs font-bold text-primary">Create Blood Request →</span>
+          </div>
+
+          <div onclick="switchTab('comms')" class="cursor-pointer health-card rounded-3xl p-5 hover:border-accent transition-all flex flex-col justify-between space-y-4 group">
+            <div class="space-y-1.5">
+              <div class="w-10 h-10 rounded-xl bg-accent-soft text-accent flex items-center justify-center text-xl">📱</div>
+              <h3 class="text-base font-extrabold text-ink-dark group-hover:text-accent transition-colors">3. SMS &amp; WhatsApp Center</h3>
+              <p class="text-xs text-ink-muted">Monitor your automated SMS gateway alerts and instant WhatsApp donor-recipient coordination links.</p>
+            </div>
+            <span class="text-xs font-bold text-accent">Open Notification Log →</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-7 health-card rounded-3xl p-5 sm:p-6 space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+              <div>
+                <h3 class="text-sm font-extrabold text-ink-dark">🎯 Relevant Matches &amp; My Requests</h3>
+                <p class="text-[11px] text-ink-muted">Filtered strictly for your blood compatibility, location, or requests you created</p>
+              </div>
+              <span class="text-xs text-primary font-bold" id="activeRequestCountLabel">0 Relevant Case(s)</span>
+            </div>
+            <div id="dashboardUrgentList" class="space-y-3"></div>
+          </div>
+
+          <div class="lg:col-span-5 health-card rounded-3xl p-5 sm:p-6 flex flex-col justify-between space-y-4">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="text-xs font-extrabold text-ink-dark uppercase tracking-wider flex items-center gap-2">
+                  <span>📱</span> My SMS &amp; Activity Alerts
+                </h3>
+                <span class="text-[11px] text-ink-muted">Private Feed</span>
+              </div>
+              <div id="notificationsFeed" class="space-y-2.5 max-h-60 overflow-y-auto pr-1"></div>
+            </div>
+
+            <div class="pt-3 border-t border-slate-100 space-y-2">
+              <p class="text-[10px] font-bold uppercase tracking-wider text-ink-muted">Public Platform Impact (Live)</p>
+              <div class="grid grid-cols-3 gap-2 text-center">
+                <div class="p-2 rounded-xl bg-slate-50 border border-slate-100">
+                  <p class="text-sm font-black text-ink-dark stat-total-users">0</p>
+                  <p class="text-[10px] text-ink-muted">Users</p>
+                </div>
+                <div class="p-2 rounded-xl bg-slate-50 border border-slate-100">
+                  <p class="text-sm font-black text-primary stat-donations">0</p>
+                  <p class="text-[10px] text-ink-muted">Donations</p>
+                </div>
+                <div class="p-2 rounded-xl bg-slate-50 border border-slate-100">
+                  <p class="text-sm font-black text-success stat-lives">0</p>
+                  <p class="text-[10px] text-ink-muted">Lives Saved</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: RELEVANT COMPATIBLE MATCHES & AVAILABLE DONORS -->
+      <section id="tab-donate" class="tab-section hidden space-y-6">
+        <div class="health-card rounded-3xl p-6 space-y-6">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-slate-200">
+            <div>
+              <h2 class="text-2xl font-extrabold text-ink-dark flex items-center gap-2">
+                <span>🩸</span> Relevant Blood Matches
+              </h2>
+              <p class="text-sm text-ink-muted mt-1">
+                Privacy-protected matching: Showing only emergency requests compatible with <span class="text-primary font-extrabold" id="donateTabUserBlood">O+</span> and available matching donors for your active requests.
+              </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="filterUrgency" onchange="renderAllRequests()" class="bg-slate-50 border border-slate-300 text-sm text-ink-dark font-semibold rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-primary">
+                <option value="ALL">All Compatible Urgencies</option>
+                <option value="Priority">🚨 Priority (0–1 Days)</option>
+                <option value="High">🔴 High (2–4 Days)</option>
+                <option value="Medium">🟠 Medium (5–7 Days)</option>
+                <option value="Low">🟢 Low (&gt; 7 Days)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="space-y-3">
+            <h3 class="text-sm font-extrabold text-ink-dark uppercase tracking-wider">1. Emergency Requests Compatible With Your Blood Group</h3>
+            <div id="allRequestsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+          </div>
+
+          <div class="space-y-3 pt-4 border-t border-slate-200">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-extrabold text-ink-dark uppercase tracking-wider">2. Eligible Matching Donors For Your Active Requests</h3>
+                <p class="text-xs text-ink-muted">Only available donors matching your requested blood group &amp; area appear here. Full user directory is restricted to Admin.</p>
+              </div>
+              <span class="px-2.5 py-1 rounded-full bg-accent-soft text-accent text-xs font-bold" id="relevantDonorMatchCount">0 Available Match(es)</span>
+            </div>
+            <div id="relevantMatchingDonorsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: 3-STEP RECEIVER REQUEST WIZARD -->
+      <section id="tab-request" class="tab-section hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-7 health-card rounded-3xl p-6 space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-4">
+              <div>
+                <h2 class="text-xl sm:text-2xl font-extrabold text-ink-dark">🚨 Request Blood (3-Step Flow)</h2>
+                <p class="text-xs text-ink-muted mt-0.5">Broadcasts SMS &amp; WhatsApp alerts to clinically compatible nearby donors.</p>
+              </div>
+              <button type="button" onclick="fillSelfReceiverDetails()" class="px-3 py-1.5 rounded-xl bg-accent-soft hover:bg-accent text-xs font-bold text-accent hover:text-white transition-all">
+                👤 Auto-Fill My Details
+              </button>
+            </div>
+
+            <div class="flex items-center gap-2 text-xs">
+              <span id="reqStepBadge-1" class="px-2.5 py-1 rounded-full bg-primary text-white font-bold">1. Patient</span>
+              <span class="text-slate-300">→</span>
+              <span id="reqStepBadge-2" class="px-2.5 py-1 rounded-full bg-slate-100 text-ink-muted font-semibold">2. Hospital</span>
+              <span class="text-slate-300">→</span>
+              <span id="reqStepBadge-3" class="px-2.5 py-1 rounded-full bg-slate-100 text-ink-muted font-semibold">3. Urgency</span>
+            </div>
+
+            <form id="bloodRequestForm" onsubmit="handleCreateRequest(event)" class="space-y-4">
+              <div id="reqStepPanel-1" class="space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label class="block text-xs font-bold text-ink-dark mb-1.5">Patient Full Name *</label>
+                    <input type="text" id="reqPatientName" placeholder="Patient name"
+                      class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-ink-dark focus:outline-none focus:border-primary focus:bg-white" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold text-ink-dark mb-1.5">Patient Age *</label>
+                    <input type="number" id="reqPatientAge" min="0" max="110" placeholder="Age"
+                      class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-ink-dark focus:outline-none focus:border-primary focus:bg-white" />
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-ink-dark mb-1.5">Attendant / Receiver Contact Mobile (10 digits, 6–9) *</label>
+                  <input type="tel" id="reqContactPhone" maxlength="10" placeholder="e.g., 9876543210"
+                    class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-ink-dark focus:outline-none focus:border-primary focus:bg-white" />
+                </div>
+                <div class="pt-2 flex justify-end">
+                  <button type="button" onclick="nextReqStep(2)" class="px-6 py-3 rounded-2xl bg-primary hover:bg-primary-hover text-white font-bold text-sm shadow-md shadow-red-600/20">
+                    Next: Hospital Location →
+                  </button>
+                </div>
+              </div>
+
+              <div id="reqStepPanel-2" class="hidden space-y-4">
+                <div>
+                  <label class="block text-xs font-bold text-ink-dark mb-1.5">Hospital Name *</label>
+                  <input type="text" id="reqHospital" placeholder="e.g., Government General Hospital"
+                    class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-ink-dark focus:outline-none focus:border-primary focus:bg-white" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-ink-dark mb-1.5">Hospital Area / City / Landmark *</label>
+                  <input type="text" id="reqAddress" placeholder="e.g., Kothapet, Guntur"
+                    class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-ink-dark focus:outline-none focus:border-primary focus:bg-white" />
+                </div>
+                <div class="pt-2 flex items-center justify-between gap-3">
+                  <button type="button" onclick="prevReqStep(1)" class="px-5 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-ink font-semibold text-sm">
+                    ← Previous
+                  </button>
+                  <button type="button" onclick="nextReqStep(3)" class="px-6 py-3 rounded-2xl bg-primary hover:bg-primary-hover text-white font-bold text-sm shadow-md shadow-red-600/20">
+                    Next: Blood &amp; Urgency →
+                  </button>
+                </div>
+              </div>
+
+              <div id="reqStepPanel-3" class="hidden space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div>
+                    <label class="block text-xs font-bold text-ink-dark mb-1.5">Blood Group Needed *</label>
+                    <select id="reqBloodGroup" onchange="updateFormEscalationPreview()"
+                      class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-primary font-extrabold focus:outline-none focus:border-primary">
+                      <option value="O-">O-</option>
+                      <option value="O+">O+</option>
+                      <option value="A-">A-</option>
+                      <option value="A+">A+</option>
+                      <option value="B-">B-</option>
+                      <option value="B+" selected>B+</option>
+                      <option value="AB-">AB-</option>
+                      <option value="AB+">AB+</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold text-ink-dark mb-1.5">Units Required *</label>
+                    <input type="number" id="reqUnits" min="1" max="10" value="2"
+                      class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-ink-dark font-bold focus:outline-none focus:border-primary" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold text-ink-dark mb-1.5">Days Remaining *</label>
+                    <input type="number" id="reqDays" min="0" max="30" value="1" oninput="updateFormEscalationPreview()"
+                      class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-ink-dark font-bold focus:outline-none focus:border-primary" />
+                  </div>
+                </div>
+
+                <div id="escalationPreviewBox" class="p-4 rounded-2xl bg-primary-soft/60 border border-primary-border space-y-2">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="text-xs font-bold uppercase tracking-wider text-ink-dark">Auto-Escalation Tier:</span>
+                    <span id="previewUrgencyBadge" class="px-3 py-1 rounded-full text-xs font-extrabold bg-primary text-white">
+                      🚨 PRIORITY (0–1 Days)
+                    </span>
+                  </div>
+                  <p class="text-xs text-ink" id="previewRadiusText">
+                    📡 Broadcast Radius: <strong class="text-ink-dark">Up to 50 km</strong>
+                  </p>
+                  <div class="pt-1">
+                    <span class="text-xs text-ink-muted block mb-1.5">Compatible Donor Blood Groups Alerted:</span>
+                    <div id="previewCompatibleChips" class="flex flex-wrap gap-1.5"></div>
+                  </div>
+                </div>
+
+                <div class="pt-2 flex items-center justify-between gap-3">
+                  <button type="button" onclick="prevReqStep(2)" class="px-5 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-ink font-semibold text-sm">
+                    ← Previous
+                  </button>
+                  <button type="submit" class="flex-1 py-3.5 rounded-2xl bg-primary hover:bg-primary-hover text-white font-extrabold text-sm shadow-md shadow-red-600/20 transition-all">
+                    🚨 Broadcast Request (SMS + WhatsApp)
+                  </button>
+                </div>
+              </div>
+            </form>
+          </div>
+
+          <div class="lg:col-span-5 space-y-6">
+            <div class="health-card-soft-red rounded-3xl p-6 space-y-4">
+              <h3 class="text-base font-extrabold text-ink-dark flex items-center gap-2">
+                <span>⏳</span> Dynamic Urgency Countdown
+              </h3>
+              <p class="text-xs text-ink leading-relaxed">
+                As days remaining decrease, Saviour automatically escalates urgency (<strong>Low → Medium → High → Priority</strong>) and unlocks ABO/Rh cross-compatible donors up to 50 km.
+              </p>
+              <button onclick="simulateDayCountdown()" class="w-full py-3 rounded-2xl bg-white hover:bg-slate-50 border border-primary-border text-primary font-bold text-xs shadow-sm transition-all">
+                ⏩ Simulate -1 Day Countdown on Active Requests
+              </button>
+            </div>
+
+            <div class="health-card rounded-3xl p-5 space-y-3">
+              <h4 class="text-sm font-extrabold text-ink-dark">🧬 ABO / Rh Cross-Compatibility Rules</h4>
+              <div class="grid grid-cols-2 gap-2 text-xs">
+                <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200"><strong class="text-primary">O-</strong> ➔ O-</div>
+                <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200"><strong class="text-primary">O+</strong> ➔ O-, O+</div>
+                <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200"><strong class="text-primary">A-</strong> ➔ O-, A-</div>
+                <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200"><strong class="text-primary">A+</strong> ➔ O-, O+, A-, A+</div>
+                <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200"><strong class="text-primary">B-</strong> ➔ O-, B-</div>
+                <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200"><strong class="text-primary">B+</strong> ➔ O-, O+, B-, B+</div>
+                <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200"><strong class="text-primary">AB-</strong> ➔ O-, A-, B-, AB-</div>
+                <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200"><strong class="text-primary">AB+</strong> ➔ All Types</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: SMS & WHATSAPP NOTIFICATION CENTER -->
+      <section id="tab-comms" class="tab-section hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-7 health-card rounded-3xl p-6 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-4">
+              <div>
+                <h2 class="text-xl font-extrabold text-ink-dark flex items-center gap-2">
+                  <span>📱</span> SMS Gateway Notifications
+                </h2>
+                <p class="text-xs text-ink-muted mt-0.5">Automated mobile SMS alerts for registration, nearby emergencies, matches, and confirmations.</p>
+              </div>
+              <button onclick="sendTestSmsAlert()" class="px-3.5 py-2 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-bold shadow-sm transition-all">
+                📲 Send Test SMS to My Mobile
+              </button>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-[11px]">
+              <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 font-semibold text-ink-dark">✅ Registration Success</div>
+              <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 font-semibold text-ink-dark">🚨 Emergency Nearby</div>
+              <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 font-semibold text-ink-dark">🩸 New Match Found</div>
+              <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 font-semibold text-ink-dark">🤝 Request Accepted</div>
+              <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 font-semibold text-ink-dark">🏆 Donation Confirmed</div>
+            </div>
+
+            <div id="smsGatewayLogContainer" class="space-y-3 max-h-96 overflow-y-auto pr-1"></div>
+          </div>
+
+          <div class="lg:col-span-5 health-card-soft-red rounded-3xl p-6 space-y-4 flex flex-col justify-between">
+            <div class="space-y-4">
+              <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-2xl bg-success-soft text-success flex items-center justify-center text-2xl">💬</div>
+                <div>
+                  <h3 class="text-lg font-extrabold text-ink-dark">WhatsApp Instant Support</h3>
+                  <p class="text-xs text-success font-bold">1-Tap Encrypted Mobile Coordination</p>
+                </div>
+              </div>
+              <p class="text-xs text-ink leading-relaxed">
+                Saviour generates pre-formatted WhatsApp emergency cards with Google Maps hospital pins, blood group compatibility, and verified IDs so donors and receivers connect in seconds.
+              </p>
+
+              <div class="bg-white p-4 rounded-2xl border border-slate-200 space-y-2.5 text-xs">
+                <p class="font-bold text-ink-dark">Supported WhatsApp Workflows:</p>
+                <p class="text-ink">1. <strong>Contact Matched Donors:</strong> Direct message pre-filled with patient &amp; hospital details.</p>
+                <p class="text-ink">2. <strong>Contact Receivers:</strong> Instant donor arrival &amp; blood group confirmation.</p>
+                <p class="text-ink">3. <strong>Share Emergency Broadcasts:</strong> Share structured blood appeal cards to local WhatsApp groups.</p>
+                <p class="text-ink">4. <strong>Confirm Donation Acceptance:</strong> Automated verification receipt.</p>
+              </div>
+            </div>
+
+            <div class="space-y-2 pt-2">
+              <button onclick="shareMyAvailabilityOnWhatsApp()" class="w-full py-3 rounded-2xl bg-success hover:bg-success-hover text-white font-extrabold text-xs shadow-sm transition-all flex items-center justify-center gap-2">
+                <span>💬</span> Share My Donor Availability on WhatsApp
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: MY PROFILE, DONATION HISTORY & HEALTH SCREENING -->
+      <section id="tab-profile" class="tab-section hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-5 health-card rounded-3xl p-6 space-y-5">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-4">
+              <div class="flex items-center gap-3">
+                <div class="w-14 h-14 rounded-2xl bg-primary-soft border border-primary-border flex items-center justify-center text-2xl font-black text-primary" id="profAvatarBlood">
+                  O+
+                </div>
+                <div>
+                  <h2 class="text-xl font-extrabold text-ink-dark" id="profName">User</h2>
+                  <p class="text-xs text-ink-muted font-mono" id="profIdDisplay">ID: SAV-2026-0000</p>
+                </div>
+              </div>
+              <button onclick="openEditUserModal(appState.currentUser.id)" class="px-3 py-1.5 rounded-xl bg-accent-soft hover:bg-accent text-xs font-bold text-accent hover:text-white transition-all">
+                ✏️ Edit My Profile
+              </button>
+            </div>
+
+            <div class="space-y-3 text-sm">
+              <div class="flex justify-between py-2 border-b border-slate-100">
+                <span class="text-ink-muted">Account Role</span>
+                <span class="font-bold text-accent" id="profRole">Donor</span>
+              </div>
+              <div class="flex justify-between py-2 border-b border-slate-100">
+                <span class="text-ink-muted">Gender &amp; Age</span>
+                <span class="font-semibold text-ink-dark" id="profGenderAge">Male • 25 yrs</span>
+              </div>
+              <div class="flex justify-between py-2 border-b border-slate-100">
+                <span class="text-ink-muted">Mobile Number</span>
+                <span class="font-semibold text-ink-dark" id="profMobile">-</span>
+              </div>
+              <div class="flex justify-between py-2 border-b border-slate-100">
+                <span class="text-ink-muted">Email</span>
+                <span class="font-semibold text-ink-dark" id="profEmail">-</span>
+              </div>
+              <div class="flex justify-between py-2 border-b border-slate-100">
+                <span class="text-ink-muted">Address</span>
+                <span class="font-semibold text-ink-dark" id="profAddress">-</span>
+              </div>
+              <div class="flex justify-between py-2">
+                <span class="text-ink-muted">Total Units Donated</span>
+                <span class="font-extrabold text-primary" id="profTotalUnits">0 Units</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 health-card rounded-3xl p-6 space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-xl font-extrabold text-ink-dark">🩺 Donor Eligibility &amp; Health Screening</h3>
+                <p class="text-xs text-ink-muted">Mandatory rules: Males &gt; 60 days gap, Females &gt; 120 days gap, no alcohol &lt; 36 hrs, no active antibiotics/illness.</p>
+              </div>
+              <span id="profEligibilityPill" class="px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-success-soft text-success border border-green-200">
+                ✅ ELIGIBLE TO DONATE
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-ink-dark mb-1.5">Gender (Sets Recovery Gap)</label>
+                <select id="screenGender" onchange="evaluateDonorEligibility()" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-ink-dark font-semibold">
+                  <option value="Male">Male (&gt; 60 Days Gap)</option>
+                  <option value="Female">Female (&gt; 120 Days Gap)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-ink-dark mb-1.5">Days Since Last Blood Donation</label>
+                <input type="number" id="screenDaysSince" min="0" max="1000" value="999" oninput="evaluateDonorEligibility()"
+                  class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-ink-dark font-bold" />
+              </div>
+            </div>
+
+            <div class="space-y-3 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+              <label class="flex items-center justify-between cursor-pointer">
+                <span class="text-xs sm:text-sm text-ink">Consumed alcohol or recreational drugs within last <strong>36 hours</strong>?</span>
+                <input type="checkbox" id="screenAlcohol" onchange="evaluateDonorEligibility()" class="w-5 h-5 accent-primary rounded" />
+              </label>
+              <label class="flex items-center justify-between cursor-pointer">
+                <span class="text-xs sm:text-sm text-ink">Had fever or high-dose antibiotics/medication in last <strong>30 days</strong>?</span>
+                <input type="checkbox" id="screenMeds" onchange="evaluateDonorEligibility()" class="w-5 h-5 accent-primary rounded" />
+              </label>
+              <label class="flex items-center justify-between cursor-pointer">
+                <span class="text-xs sm:text-sm text-ink">Any transmissible disease or major medical condition?</span>
+                <input type="checkbox" id="screenIllness" onchange="evaluateDonorEligibility()" class="w-5 h-5 accent-primary rounded" />
+              </label>
+            </div>
+
+            <div id="eligibilityFeedbackBox" class="p-4 rounded-2xl bg-success-soft border border-green-200 text-xs text-success font-semibold">
+              All clinical and recovery gap standards met. You can accept emergency blood requests immediately.
+            </div>
+          </div>
+        </div>
+
+        <div class="health-card rounded-3xl p-6 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+            <div>
+              <h3 class="text-lg font-extrabold text-ink-dark">📜 My Personal Donation &amp; Request History</h3>
+              <p class="text-xs text-ink-muted">Private log of blood donations you completed and requests you submitted.</p>
+            </div>
+          </div>
+          <div id="personalHistoryContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ==================== pages/adminVaultPage.js (PIN PROTECTED DEVELOPER / ADMIN) ==================== -->
+  <div id="developerAdminPortal" class="hidden min-h-screen flex-1 flex flex-col bg-canvas">
+    <header class="sticky top-0 z-40 bg-slate-900 text-white border-b border-slate-800 shadow-md">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-primary text-white flex items-center justify-center text-xl font-black">🛡️</div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="text-lg sm:text-xl font-black tracking-tight">Saviour Developer / Admin Vault</h1>
+              <span class="px-2 py-0.5 rounded bg-primary text-[10px] font-extrabold uppercase">Private Access</span>
+            </div>
+            <p class="text-[11px] text-slate-300">Complete Platform Records, Analytics, Exports &amp; Database Management</p>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="downloadAdminReport()" class="px-3.5 py-2 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-bold transition-all">
+            📄 Download Report
+          </button>
+          <button onclick="exportRecords('csv')" class="px-3.5 py-2 rounded-xl bg-success hover:bg-success-hover text-white text-xs font-bold transition-all">
+            ⬇️ Export CSV
+          </button>
+          <button onclick="exportRecords('json')" class="px-3.5 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold transition-all">
+            📦 Export JSON
+          </button>
+          <button onclick="exitAdminPortal()" class="px-3.5 py-2 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs font-bold transition-all">
+            🚪 Lock &amp; Exit Admin
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div class="health-card rounded-3xl p-5 flex items-center justify-between">
+          <div>
+            <p class="text-xs font-bold uppercase text-ink-muted">Total Registered Users</p>
+            <p class="text-3xl font-black text-ink-dark mt-1 stat-total-users">0</p>
+            <p class="text-[11px] text-ink-muted mt-0.5">Complete database count</p>
+          </div>
+          <div class="w-12 h-12 rounded-2xl bg-slate-100 text-ink-dark flex items-center justify-center text-2xl">👥</div>
+        </div>
+
+        <div class="health-card rounded-3xl p-5 flex items-center justify-between">
+          <div>
+            <p class="text-xs font-bold uppercase text-ink-muted">Total Donors</p>
+            <p class="text-3xl font-black text-primary mt-1 stat-total-donors">0</p>
+            <p class="text-[11px] text-ink-muted mt-0.5">Includes Donor &amp; Both roles</p>
+          </div>
+          <div class="w-12 h-12 rounded-2xl bg-primary-soft text-primary flex items-center justify-center text-2xl">❤️</div>
+        </div>
+
+        <div class="health-card rounded-3xl p-5 flex items-center justify-between">
+          <div>
+            <p class="text-xs font-bold uppercase text-ink-muted">Total Receivers</p>
+            <p class="text-3xl font-black text-accent mt-1 stat-total-receivers">0</p>
+            <p class="text-[11px] text-ink-muted mt-0.5">Includes Receiver &amp; Both roles</p>
+          </div>
+          <div class="w-12 h-12 rounded-2xl bg-accent-soft text-accent flex items-center justify-center text-2xl">🏥</div>
+        </div>
+
+        <div class="health-card rounded-3xl p-5 flex items-center justify-between">
+          <div>
+            <p class="text-xs font-bold uppercase text-ink-muted">Total Blood Requests</p>
+            <p class="text-3xl font-black text-amber-700 mt-1 stat-requests">0</p>
+            <p class="text-[11px] text-ink-muted mt-0.5">All requests logged</p>
+          </div>
+          <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center text-2xl">🩸</div>
+        </div>
+
+        <div class="health-card rounded-3xl p-5 flex items-center justify-between">
+          <div>
+            <p class="text-xs font-bold uppercase text-ink-muted">Successful Donations</p>
+            <p class="text-3xl font-black text-success mt-1 stat-donations">0</p>
+            <p class="text-[11px] text-ink-muted mt-0.5">Completed units delivered</p>
+          </div>
+          <div class="w-12 h-12 rounded-2xl bg-success-soft text-success flex items-center justify-center text-2xl">✅</div>
+        </div>
+
+        <div class="health-card rounded-3xl p-5 flex items-center justify-between">
+          <div>
+            <p class="text-xs font-bold uppercase text-ink-muted">Lives Saved (Accomplishments)</p>
+            <p class="text-3xl font-black text-success mt-1 stat-lives">0</p>
+            <p class="text-[11px] text-ink-muted mt-0.5">3x component impact multiplier</p>
+          </div>
+          <div class="w-12 h-12 rounded-2xl bg-success-soft text-success flex items-center justify-center text-2xl">🏆</div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-3 rounded-2xl border border-slate-200">
+        <div class="flex flex-wrap gap-2">
+          <button onclick="switchAdminSubTab('users')" id="adminSubBtn-users" class="px-4 py-2 rounded-xl bg-primary text-white text-xs font-bold">
+            👥 All Registered Users (<span class="stat-total-users">0</span>)
+          </button>
+          <button onclick="switchAdminSubTab('requests')" id="adminSubBtn-requests" class="px-4 py-2 rounded-xl bg-slate-100 text-ink-dark text-xs font-bold">
+            🩸 All Blood Requests (<span id="adminOpenReqCount">0</span>)
+          </button>
+          <button onclick="switchAdminSubTab('matches')" id="adminSubBtn-matches" class="px-4 py-2 rounded-xl bg-slate-100 text-ink-dark text-xs font-bold">
+            🏆 Successful Matches &amp; History (<span id="adminCompletedMatchCount">0</span>)
+          </button>
+          <button onclick="switchAdminSubTab('analytics')" id="adminSubBtn-analytics" class="px-4 py-2 rounded-xl bg-slate-100 text-ink-dark text-xs font-bold">
+            📊 Blood Distribution &amp; SMS Logs
+          </button>
+        </div>
+        <button onclick="openResetDatabaseModal()" class="px-3.5 py-2 rounded-xl bg-primary-soft hover:bg-primary text-primary hover:text-white text-xs font-bold transition-all">
+          🗑️ Reset Database
+        </button>
+      </div>
+
+      <div id="adminSubView-users" class="health-card rounded-3xl p-6 space-y-5">
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+          <div class="sm:col-span-6">
+            <input type="text" id="registrySearchInput" oninput="renderAdminUsersDirectory()" placeholder="Search private records by Name, User ID, Mobile, Email, or Area..."
+              class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-sm text-ink-dark focus:outline-none focus:border-accent focus:bg-white" />
+          </div>
+          <div class="sm:col-span-3">
+            <select id="registryRoleFilter" onchange="renderAdminUsersDirectory()" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-sm text-ink-dark font-semibold focus:outline-none focus:border-accent">
+              <option value="ALL">All Roles</option>
+              <option value="Donor">🩸 Donors Only</option>
+              <option value="Receiver">🏥 Receivers Only</option>
+              <option value="Both">🤝 Both (Donor &amp; Receiver)</option>
+            </select>
+          </div>
+          <div class="sm:col-span-3">
+            <select id="registryBloodFilter" onchange="renderAdminUsersDirectory()" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-sm text-ink-dark font-semibold focus:outline-none focus:border-accent">
+              <option value="ALL">All Blood Groups</option>
+              <option value="O+">O+</option>
+              <option value="O-">O-</option>
+              <option value="A+">A+</option>
+              <option value="A-">A-</option>
+              <option value="B+">B+</option>
+              <option value="B-">B-</option>
+              <option value="AB+">AB+</option>
+              <option value="AB-">AB-</option>
+            </select>
+          </div>
+        </div>
+        <div id="registeredUsersGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+
+      <div id="adminSubView-requests" class="hidden health-card rounded-3xl p-6 space-y-4">
+        <h3 class="text-lg font-extrabold text-ink-dark">🩸 All Active Blood Requests (Admin View)</h3>
+        <div id="adminAllRequestsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+
+      <div id="adminSubView-matches" class="hidden health-card rounded-3xl p-6 space-y-4">
+        <h3 class="text-lg font-extrabold text-ink-dark">🏆 Completed Donations &amp; Successful Matches</h3>
+        <div id="adminCompletedMatchesGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+
+      <div id="adminSubView-analytics" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-6 health-card rounded-3xl p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-lg font-extrabold text-ink-dark">🧬 Blood Group Distribution</h3>
+            <span class="text-xs font-bold text-primary" id="reportActiveDonorsBadge">0 Active Donors</span>
+          </div>
+          <div class="space-y-3" id="bloodPoolBreakdown"></div>
+        </div>
+        <div class="lg:col-span-6 health-card rounded-3xl p-6 space-y-4">
+          <h3 class="text-lg font-extrabold text-ink-dark">📱 Global SMS Gateway Audit Log</h3>
+          <div id="adminGlobalSmsLog" class="space-y-2.5 max-h-80 overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ==================== components/modals.js ==================== -->
+  <div id="adminAuthModal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="health-card rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-xl bg-slate-900 text-white flex items-center justify-center text-lg">🛡️</div>
+          <div>
+            <h3 class="text-base font-black text-ink-dark">Developer / Admin Access</h3>
+            <p class="text-[11px] text-ink-muted">Authorized personnel only</p>
+          </div>
+        </div>
+        <button onclick="closeAdminAuthModal()" class="text-xs font-bold text-ink-muted hover:text-ink-dark">✕ Close</button>
+      </div>
+      <form onsubmit="handleAdminLogin(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-ink-dark mb-1">Admin Security Passcode *</label>
+          <input type="password" id="adminPasscodeInput" required placeholder="Enter Developer/Admin PIN"
+            class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-sm text-ink-dark focus:outline-none focus:border-primary" />
+          <p class="text-[11px] text-ink-muted mt-1">Default Developer PIN: <code class="font-mono font-bold text-ink-dark">SAVIOUR-ADMIN</code></p>
+        </div>
+        <p id="adminAuthError" class="text-xs text-primary font-bold hidden"></p>
+        <button type="submit" class="w-full py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-xs transition-all">
+          🔓 Unlock Admin Control Center
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <div id="connectionModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="health-card-soft-red rounded-3xl max-w-lg w-full p-6 relative space-y-4 shadow-2xl">
+      <div class="flex items-center gap-3">
+        <div class="w-12 h-12 rounded-2xl bg-success-soft text-success flex items-center justify-center text-2xl">📲</div>
+        <div>
+          <h3 class="text-lg font-black text-ink-dark" id="connModalTitle">Direct Coordination Ready!</h3>
+          <p class="text-xs text-success font-bold" id="connModalSubtitle">Automated SMS &amp; WhatsApp Link Generated</p>
+        </div>
+      </div>
+      <div id="connectionDetailsBody" class="space-y-3 text-xs"></div>
+      <div id="connectionActionButtons" class="flex flex-col sm:flex-row gap-2.5 pt-1"></div>
+      <button onclick="closeConnectionModal()" class="w-full py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-ink-dark font-bold text-xs">
+        Close Window
+      </button>
+    </div>
+  </div>
+
+  <div id="userCrudModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="health-card rounded-3xl max-w-lg w-full p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <h3 class="text-lg font-extrabold text-ink-dark">✏️ Edit User Record</h3>
+        <button onclick="closeUserCrudModal()" class="text-xs font-bold text-ink-muted hover:text-ink-dark">✕ Close</button>
+      </div>
+      <form onsubmit="handleSaveUserEdit(event)" class="space-y-3 text-xs">
+        <input type="hidden" id="editUserId" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-ink-dark mb-1">Full Name *</label>
+            <input type="text" id="editUserName" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm text-ink-dark" />
+          </div>
+          <div>
+            <label class="block font-bold text-ink-dark mb-1">Role *</label>
+            <select id="editUserRole" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm text-ink-dark font-bold">
+              <option value="Donor">Donor</option>
+              <option value="Receiver">Receiver</option>
+              <option value="Both">Both</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-ink-dark mb-1">Blood Group *</label>
+            <select id="editUserBlood" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm text-primary font-extrabold">
+              <option value="O+">O+</option>
+              <option value="O-">O-</option>
+              <option value="A+">A+</option>
+              <option value="A-">A-</option>
+              <option value="B+">B+</option>
+              <option value="B-">B-</option>
+              <option value="AB+">AB+</option>
+              <option value="AB-">AB-</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-ink-dark mb-1">Mobile Number *</label>
+            <input type="tel" id="editUserPhone" maxlength="10" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm text-ink-dark" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-ink-dark mb-1">Email Address *</label>
+            <input type="email" id="editUserEmail" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm text-ink-dark" />
+          </div>
+          <div>
+            <label class="block font-bold text-ink-dark mb-1">Days Since Last Donation</label>
+            <input type="number" id="editUserDays" min="0" max="1000" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm text-ink-dark" />
+          </div>
+        </div>
+        <div>
+          <label class="block font-bold text-ink-dark mb-1">Address / Place of Stay *</label>
+          <input type="text" id="editUserAddress" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm text-ink-dark" />
+        </div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" onclick="closeUserCrudModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 text-ink font-bold">Cancel</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-accent hover:bg-accent-hover text-white font-bold">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="confirmActionModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="health-card rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-primary-soft text-primary flex items-center justify-center text-xl">⚠️</div>
+        <div>
+          <h3 class="text-lg font-extrabold text-ink-dark" id="confirmModalTitle">Confirm Action</h3>
+          <p class="text-xs text-ink-muted" id="confirmModalSubtitle">This action cannot be undone.</p>
+        </div>
+      </div>
+      <p class="text-xs text-ink leading-relaxed" id="confirmModalBody"></p>
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button onclick="closeConfirmModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-ink font-bold text-xs">Cancel</button>
+        <button id="confirmModalProceedBtn" class="px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-white font-extrabold text-xs">Confirm &amp; Proceed</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==================== data/compatibility.js ====================
+    const STORAGE_KEY = 'SAVIOUR_PRODUCTION_DB_V2';
+    const ADMIN_PASSCODE = 'SAVIOUR-ADMIN';
+    let currentRegStep = 1;
+    let currentReqStep = 1;
+    let isAdminAuthenticated = false;
+
+    const BLOOD_COMPATIBILITY = {
+      'O-':  ['O-'],
+      'O+':  ['O-', 'O+'],
+      'A-':  ['O-', 'A-'],
+      'A+':  ['O-', 'O+', 'A-', 'A+'],
+      'B-':  ['O-', 'B-'],
+      'B+':  ['O-', 'O+', 'B-', 'B+'],
+      'AB-': ['O-', 'A-', 'B-', 'AB-'],
+      'AB+': ['O-', 'O+', 'A-', 'A+', 'B-', 'B+', 'AB-', 'AB+']
+    };
+
+    function createCleanState() {
+      return {
+        isLoggedIn: false,
+        currentUser: null,
+        users: [],
+        requests: [],
+        completedDonations: [],
+        smsLogs: [],
+        metrics: {
+          totalRequestsCreated: 0,
+          totalDonationsCompleted: 0,
+          totalMatchesCompleted: 0
+        },
+        notifications: []
+      };
+    }
+
+    // ==================== utils/security.js ====================
+    function sanitizeInput(str) {
+      if (typeof str !== 'string') return '';
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;')
+        .trim();
+    }
+
+    // ==================== services/storageService.js ====================
+    function loadAppState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.users) && Array.isArray(parsed.requests)) {
+            parsed.completedDonations = parsed.completedDonations || [];
+            parsed.smsLogs = parsed.smsLogs || [];
+            parsed.notifications = parsed.notifications || [];
+            return parsed;
+          }
+        }
+      } catch (err) {
+        console.warn('Database read fallback:', err);
+      }
+      return createCleanState();
+    }
+
+    function saveAppState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (err) {
+        console.warn('Database write fallback:', err);
+      }
+    }
+
+    let appState = loadAppState();
+
+    // ==================== services/smsService.js ====================
+    function dispatchSmsNotification({ recipientUserId, recipientPhone, eventType, message }) {
+      if (!recipientPhone) return;
+      const smsRecord = {
+        id: `SMS-${Math.floor(10000 + Math.random() * 90000)}`,
+        recipientUserId: recipientUserId || 'SYSTEM',
+        recipientPhone,
+        eventType,
+        message,
+        status: 'DELIVERED',
+        sentAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      };
+      appState.smsLogs.unshift(smsRecord);
+      if (appState.smsLogs.length > 60) appState.smsLogs.pop();
+
+      if (recipientUserId) {
+        addNotification(`📱 [SMS • ${eventType}] ${message}`, recipientUserId);
+      }
+      saveAppState();
+    }
+
+    function sendTestSmsAlert() {
+      const u = appState.currentUser;
+      if (!u) return;
+      dispatchSmsNotification({
+        recipientUserId: u.id,
+        recipientPhone: u.phone,
+        eventType: 'Gateway Test',
+        message: `Saviour SMS Gateway active for ${u.name} (${u.bloodGroup}). Emergency alerts enabled.`
+      });
+      showToast(`📱 Test SMS dispatched to +91 ${u.phone}`, 'success');
+      refreshUI();
+    }
+
+    // ==================== services/analyticsService.js ====================
+    function computeAnalytics() {
+      const totalUsers = appState.users.length;
+      const totalDonors = appState.users.filter(u => u.role === 'Donor' || u.role === 'Both').length;
+      const totalReceivers = appState.users.filter(u => u.role === 'Receiver' || u.role === 'Both').length;
+      const activeEligibleDonors = appState.users.filter(u => {
+        if (u.role !== 'Donor' && u.role !== 'Both') return false;
+        const gap = u.gender === 'Male' ? 60 : 120;
+        return u.daysSinceLastDonation > gap && !u.alcohol36h && !u.medsOrIllness;
+      }).length;
+
+      const totalRequests = appState.metrics.totalRequestsCreated;
+      const totalDonations = appState.metrics.totalDonationsCompleted;
+      const totalMatches = appState.metrics.totalMatchesCompleted;
+      const totalLivesSaved = totalDonations * 3;
+
+      const bloodDistribution = { 'O+': 0, 'O-': 0, 'A+': 0, 'A-': 0, 'B+': 0, 'B-': 0, 'AB+': 0, 'AB-': 0 };
+      appState.users.forEach(u => {
+        if (bloodDistribution[u.bloodGroup] !== undefined) {
+          bloodDistribution[u.bloodGroup] += 1;
+        }
+      });
+
+      return {
+        totalUsers,
+        totalDonors,
+        totalReceivers,
+        activeEligibleDonors,
+        totalRequests,
+        totalDonations,
+        totalMatches,
+        totalLivesSaved,
+        bloodDistribution
+      };
+    }
+
+    function syncPublicStatsEverywhere() {
+      const analytics = computeAnalytics();
+      document.querySelectorAll('.stat-total-users').forEach(el => el.textContent = analytics.totalUsers);
+      document.querySelectorAll('.stat-total-donors').forEach(el => el.textContent = analytics.totalDonors);
+      document.querySelectorAll('.stat-total-receivers').forEach(el => el.textContent = analytics.totalReceivers);
+      document.querySelectorAll('.stat-requests').forEach(el => el.textContent = analytics.totalRequests);
+      document.querySelectorAll('.stat-donations').forEach(el => el.textContent = analytics.totalDonations);
+      document.querySelectorAll('.stat-lives').forEach(el => el.textContent = analytics.totalLivesSaved);
+      return analytics;
+    }
+
+    // ==================== pages/adminVaultPage.js ====================
+    function openAdminAuthModal() {
+      document.getElementById('adminAuthError').classList.add('hidden');
+      document.getElementById('adminPasscodeInput').value = '';
+      document.getElementById('adminAuthModal').classList.remove('hidden');
+    }
+
+    function closeAdminAuthModal() {
+      document.getElementById('adminAuthModal').classList.add('hidden');
+    }
+
+    function handleAdminLogin(e) {
+      e.preventDefault();
+      const pin = document.getElementById('adminPasscodeInput').value.trim();
+      if (pin !== ADMIN_PASSCODE) {
+        const err = document.getElementById('adminAuthError');
+        err.textContent = '❌ Invalid Developer/Admin Security Passcode.';
+        err.classList.remove('hidden');
+        return;
+      }
+      isAdminAuthenticated = true;
+      closeAdminAuthModal();
+      document.getElementById('authGatePage').classList.add('hidden');
+      document.getElementById('authenticatedAppShell').classList.add('hidden');
+      document.getElementById('developerAdminPortal').classList.remove('hidden');
+      renderAdminPortal();
+      showToast('🛡️ Developer / Admin Vault unlocked.', 'success');
+    }
+
+    function exitAdminPortal() {
+      isAdminAuthenticated = false;
+      document.getElementById('developerAdminPortal').classList.add('hidden');
+      renderAuthGateOrApp();
+      showToast('🔒 Admin Vault locked.', 'info');
+    }
+
+    function switchAdminSubTab(tabName) {
+      ['users', 'requests', 'matches', 'analytics'].forEach(t => {
+        document.getElementById(`adminSubView-${t}`).classList.toggle('hidden', t !== tabName);
+        const btn = document.getElementById(`adminSubBtn-${t}`);
+        btn.className = t === tabName
+          ? 'px-4 py-2 rounded-xl bg-primary text-white text-xs font-bold'
+          : 'px-4 py-2 rounded-xl bg-slate-100 text-ink-dark text-xs font-bold';
+      });
+    }
+
+    // ==================== pages/authGatePage.js ====================
+    function showAuthStep(step) {
+      document.getElementById('entryChoiceView').classList.add('hidden');
+      document.getElementById('signInStepView').classList.add('hidden');
+      document.getElementById('signUpStepView').classList.add('hidden');
+
+      if (step === 'choice') {
+        document.getElementById('entryChoiceView').classList.remove('hidden');
+      } else if (step === 'signin') {
+        document.getElementById('signInStepView').classList.remove('hidden');
+      } else if (step === 'signup') {
+        document.getElementById('signUpStepView').classList.remove('hidden');
+        setRegWizardStep(1);
+      }
+    }
+
+    function setRegWizardStep(step) {
+      currentRegStep = step;
+      [1, 2, 3, 4].forEach(s => {
+        const panel = document.getElementById(`regStepPanel-${s}`);
+        if (panel) panel.classList.toggle('hidden', s !== step);
+      });
+
+      const pct = step === 1 ? '33%' : step === 2 ? '66%' : '100%';
+      const titles = {
+        1: 'Step 1 of 3: Role & Identity',
+        2: 'Step 2 of 3: Contact & Location',
+        3: 'Step 3 of 3: Blood & Screening',
+        4: 'Registration Complete'
+      };
+      document.getElementById('regStepLabel').textContent = titles[step];
+      document.getElementById('regProgressBar').style.width = pct;
+
+      [1, 2, 3].forEach(b => {
+        const badge = document.getElementById(`regStepBadge-${b}`);
+        if (b < step) {
+          badge.className = 'px-2.5 py-1 rounded-full bg-success-soft text-success font-bold';
+          badge.textContent = `✓ Step ${b}`;
+        } else if (b === step) {
+          badge.className = 'px-2.5 py-1 rounded-full bg-primary text-white font-bold';
+          badge.textContent = `${b}. ${b === 1 ? 'Identity' : b === 2 ? 'Contact' : 'Screening'}`;
+        } else {
+          badge.className = 'px-2.5 py-1 rounded-full bg-slate-100 text-ink-muted font-semibold';
+          badge.textContent = `${b}. ${b === 1 ? 'Identity' : b === 2 ? 'Contact' : 'Screening'}`;
+        }
+      });
+    }
+
+    function nextRegStep(targetStep) {
+      const errEl = document.getElementById('regErrorMsg');
+      errEl.classList.add('hidden');
+
+      if (targetStep === 2) {
+        const name = sanitizeInput(document.getElementById('regName').value);
+        const dob = document.getElementById('regDob').value;
+        const age = parseInt(document.getElementById('regAge').value, 10);
+        if (!name || !dob || isNaN(age) || age < 18 || age > 65) {
+          errEl.textContent = '❌ Please enter a valid full name, date of birth, and age (18–65 years).';
+          errEl.classList.remove('hidden');
+          return;
+        }
+      }
+
+      if (targetStep === 3) {
+        const phone = sanitizeInput(document.getElementById('regPhone').value);
+        const email = sanitizeInput(document.getElementById('regEmail').value);
+        const address = sanitizeInput(document.getElementById('regAddress').value);
+        if (!/^[6-9]\d{9}$/.test(phone)) {
+          errEl.textContent = '❌ Mobile number must be 10 digits starting with 6, 7, 8, or 9.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        if (!email.includes('@') || !email.includes('.')) {
+          errEl.textContent = '❌ Please enter a valid email address.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        if (!address) {
+          errEl.textContent = '❌ Please enter your place or address of stay.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        const duplicateUser = appState.users.find(u => u.phone === phone || u.email.toLowerCase() === email.toLowerCase());
+        if (duplicateUser) {
+          errEl.textContent = `❌ Duplicate account detected (${duplicateUser.id}). Please sign in instead.`;
+          errEl.classList.remove('hidden');
+          return;
+        }
+      }
+
+      setRegWizardStep(targetStep);
+    }
+
+    function prevRegStep(targetStep) {
+      document.getElementById('regErrorMsg').classList.add('hidden');
+      setRegWizardStep(targetStep);
+    }
+
+    function calculateAgeFromDob() {
+      const dobVal = document.getElementById('regDob').value;
+      if (!dobVal) return;
+      const dob = new Date(dobVal);
+      const today = new Date();
+      let age = today.getFullYear() - dob.getFullYear();
+      const m = today.getMonth() - dob.getMonth();
+      if (m < 0 || (m === 0 && today.getDate() < dob.getDate())) {
+        age--;
+      }
+      if (age >= 0) {
+        document.getElementById('regAge').value = age;
+      }
+    }
+
+    function handleRegisterUser(e) {
+      e.preventDefault();
+      const role = document.getElementById('regRole').value;
+      const name = sanitizeInput(document.getElementById('regName').value);
+      const dob = document.getElementById('regDob').value;
+      const age = parseInt(document.getElementById('regAge').value, 10);
+      const gender = document.getElementById('regGender').value;
+      const bloodGroup = document.getElementById('regBlood').value;
+      const lastDateVal = document.getElementById('regLastDonatedDate').value;
+      const phone = sanitizeInput(document.getElementById('regPhone').value);
+      const email = sanitizeInput(document.getElementById('regEmail').value);
+      const address = sanitizeInput(document.getElementById('regAddress').value);
+
+      const hasTransmission = document.getElementById('regTransmission').value === 'yes';
+      const hasFeverMeds = document.getElementById('regFeverMeds').value === 'yes';
+      const alcohol36h = document.getElementById('regAlcohol36').value === 'yes';
+      const whatsappOptIn = document.getElementById('regWhatsapp').checked;
+
+      let daysSince = 999;
+      if (lastDateVal) {
+        const diffMs = Date.now() - new Date(lastDateVal).getTime();
+        daysSince = Math.max(0, Math.floor(diffMs / (1000 * 60 * 60 * 24)));
+      }
+
+      const newUserId = `SAV-2026-${Math.floor(1000 + Math.random() * 9000)}`;
+      const newUser = {
+        id: newUserId,
+        role,
+        name,
+        dob,
+        email,
+        phone,
+        age,
+        gender,
+        bloodGroup,
+        address,
+        daysSinceLastDonation: daysSince,
+        alcohol36h,
+        medsOrIllness: hasTransmission || hasFeverMeds,
+        unitsDonated: 0,
+        whatsappOptIn,
+        registeredAt: new Date().toISOString()
+      };
+
+      appState.users.unshift(newUser);
+      appState.currentUser = newUser;
+      appState.isLoggedIn = true;
+
+      dispatchSmsNotification({
+        recipientUserId: newUserId,
+        recipientPhone: phone,
+        eventType: 'Registration Success',
+        message: `Welcome to Saviour! Your ${role} ID is ${newUserId} (${bloodGroup}). Keep this ID safe.`
+      });
+      saveAppState();
+
+      document.getElementById('confirmedDonorIdDisplay').textContent = newUserId;
+      document.getElementById('confirmedUserSummary').textContent = `${name} • ${role} • Blood Group: ${bloodGroup}`;
+      setRegWizardStep(4);
+    }
+
+    function completeRegistrationRedirect() {
+      document.getElementById('registrationForm').reset();
+      renderAuthGateOrApp();
+      switchTab('dashboard');
+      showToast(`✅ Welcome ${appState.currentUser.name}! Personal dashboard ready.`, 'success');
+    }
+
+    function handleSignInSubmit(e) {
+      e.preventDefault();
+      const query = sanitizeInput(document.getElementById('loginIdentifier').value).toLowerCase();
+      const errEl = document.getElementById('loginErrorMsg');
+
+      const matched = appState.users.find(u =>
+        u.phone === query ||
+        u.email.toLowerCase() === query ||
+        u.id.toLowerCase() === query
+      );
+
+      if (!matched) {
+        errEl.textContent = '❌ No matching user found. Please register a new account or check your ID/Mobile/Email.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      errEl.classList.add('hidden');
+      appState.currentUser = matched;
+      appState.isLoggedIn = true;
+      saveAppState();
+      renderAuthGateOrApp();
+      switchTab('dashboard');
+      showToast(`👋 Signed in as ${matched.name} (${matched.id})`, 'success');
+    }
+
+    function logoutUser() {
+      appState.isLoggedIn = false;
+      appState.currentUser = null;
+      saveAppState();
+      renderAuthGateOrApp();
+      showToast('🚪 Signed out safely.', 'info');
+    }
+
+    function renderAuthGateOrApp() {
+      const authGate = document.getElementById('authGatePage');
+      const appShell = document.getElementById('authenticatedAppShell');
+      const adminPortal = document.getElementById('developerAdminPortal');
+
+      syncPublicStatsEverywhere();
+
+      if (isAdminAuthenticated) {
+        authGate.classList.add('hidden');
+        appShell.classList.add('hidden');
+        adminPortal.classList.remove('hidden');
+        renderAdminPortal();
+        return;
+      }
+
+      adminPortal.classList.add('hidden');
+
+      if (appState.isLoggedIn && appState.currentUser) {
+        const freshUser = appState.users.find(u => u.id === appState.currentUser.id);
+        if (!freshUser) {
+          appState.isLoggedIn = false;
+          appState.currentUser = null;
+          saveAppState();
+          renderAuthGateOrApp();
+          return;
+        }
+        appState.currentUser = freshUser;
+        authGate.classList.add('hidden');
+        appShell.classList.remove('hidden');
+        syncProfileInputsFromCurrentUser();
+        refreshUI();
+      } else {
+        authGate.classList.remove('hidden');
+        appShell.classList.add('hidden');
+        showAuthStep('choice');
+      }
+    }
+
+    function syncProfileInputsFromCurrentUser() {
+      const u = appState.currentUser;
+      if (!u) return;
+      document.getElementById('screenGender').value = u.gender;
+      document.getElementById('screenDaysSince').value = u.daysSinceLastDonation;
+      document.getElementById('screenAlcohol').checked = u.alcohol36h;
+      document.getElementById('screenMeds').checked = u.medsOrIllness;
+      document.getElementById('screenIllness').checked = u.medsOrIllness;
+    }
+
+    // ==================== pages/userPortalPage.js (REQUESTS, MATCHING & PROFILE) ====================
+    function setReqWizardStep(step) {
+      currentReqStep = step;
+      [1, 2, 3].forEach(s => {
+        document.getElementById(`reqStepPanel-${s}`).classList.toggle('hidden', s !== step);
+      });
+      [1, 2, 3].forEach(b => {
+        const badge = document.getElementById(`reqStepBadge-${b}`);
+        if (b < step) {
+          badge.className = 'px-2.5 py-1 rounded-full bg-success-soft text-success font-bold';
+          badge.textContent = `✓ Step ${b}`;
+        } else if (b === step) {
+          badge.className = 'px-2.5 py-1 rounded-full bg-primary text-white font-bold';
+          badge.textContent = `${b}. ${b === 1 ? 'Patient' : b === 2 ? 'Hospital' : 'Urgency'}`;
+        } else {
+          badge.className = 'px-2.5 py-1 rounded-full bg-slate-100 text-ink-muted font-semibold';
+          badge.textContent = `${b}. ${b === 1 ? 'Patient' : b === 2 ? 'Hospital' : 'Urgency'}`;
+        }
+      });
+      if (step === 3) updateFormEscalationPreview();
+    }
+
+    function nextReqStep(targetStep) {
+      if (targetStep === 2) {
+        const pName = sanitizeInput(document.getElementById('reqPatientName').value);
+        const pAge = parseInt(document.getElementById('reqPatientAge').value, 10);
+        const phone = sanitizeInput(document.getElementById('reqContactPhone').value);
+        if (!pName || isNaN(pAge) || !/^[6-9]\d{9}$/.test(phone)) {
+          showToast('❌ Enter valid patient name, age, and 10-digit mobile number (6–9).', 'urgent');
+          return;
+        }
+      }
+      if (targetStep === 3) {
+        const hosp = sanitizeInput(document.getElementById('reqHospital').value);
+        const addr = sanitizeInput(document.getElementById('reqAddress').value);
+        if (!hosp || !addr) {
+          showToast('❌ Please enter both hospital name and area/address.', 'urgent');
+          return;
+        }
+      }
+      setReqWizardStep(targetStep);
+    }
+
+    function prevReqStep(targetStep) {
+      setReqWizardStep(targetStep);
+    }
+
+    function fillSelfReceiverDetails() {
+      const u = appState.currentUser;
+      if (!u) return;
+      document.getElementById('reqPatientName').value = u.name;
+      document.getElementById('reqPatientAge').value = u.age;
+      document.getElementById('reqContactPhone').value = u.phone;
+      document.getElementById('reqBloodGroup').value = u.bloodGroup;
+      document.getElementById('reqAddress').value = u.address;
+      updateFormEscalationPreview();
+      showToast('👤 Pre-filled with your registered profile details.', 'info');
+    }
+
+    function getUrgencyDetails(days, bloodGroup) {
+      if (days <= 1) {
+        return {
+          tier: 'Priority',
+          label: '🚨 PRIORITY (0–1 Days)',
+          badgeClass: 'bg-primary text-white urgent-pulse',
+          radius: 'Up to 50 km (Critical Broadcast)',
+          crossCompatible: true,
+          alertedTypes: BLOOD_COMPATIBILITY[bloodGroup]
+        };
+      } else if (days <= 4) {
+        return {
+          tier: 'High',
+          label: '🔴 HIGH (2–4 Days)',
+          badgeClass: 'bg-orange-600 text-white',
+          radius: 'Up to 50 km (Cross-Compatibility Active)',
+          crossCompatible: true,
+          alertedTypes: BLOOD_COMPATIBILITY[bloodGroup]
+        };
+      } else if (days <= 7) {
+        return {
+          tier: 'Medium',
+          label: '🟠 MEDIUM (5–7 Days)',
+          badgeClass: 'bg-amber-100 text-amber-800 border border-amber-300',
+          radius: '10–15 km (Exact Blood Match)',
+          crossCompatible: false,
+          alertedTypes: [bloodGroup]
+        };
+      } else {
+        return {
+          tier: 'Low',
+          label: '🟢 LOW (> 7 Days)',
+          badgeClass: 'bg-success-soft text-success border border-green-200',
+          radius: '10–15 km (Exact Blood Match)',
+          crossCompatible: false,
+          alertedTypes: [bloodGroup]
+        };
+      }
+    }
+
+    function updateFormEscalationPreview() {
+      const days = parseInt(document.getElementById('reqDays').value || 0, 10);
+      const bg = document.getElementById('reqBloodGroup').value;
+      const urg = getUrgencyDetails(days, bg);
+
+      const badge = document.getElementById('previewUrgencyBadge');
+      badge.className = `px-3 py-1 rounded-full text-xs font-extrabold ${urg.badgeClass}`;
+      badge.textContent = urg.label;
+
+      document.getElementById('previewRadiusText').innerHTML = `📡 Broadcast Radius: <strong class="text-ink-dark">${urg.radius}</strong>`;
+
+      const chips = document.getElementById('previewCompatibleChips');
+      chips.innerHTML = urg.alertedTypes.map(type => `
+        <span class="px-2.5 py-1 rounded-lg bg-primary-soft border border-primary-border text-primary font-extrabold text-xs">${type}</span>
+      `).join('');
+    }
+
+    function handleCreateRequest(e) {
+      e.preventDefault();
+      const patientName = sanitizeInput(document.getElementById('reqPatientName').value);
+      const patientAge = parseInt(document.getElementById('reqPatientAge').value, 10);
+      const contactPhone = sanitizeInput(document.getElementById('reqContactPhone').value);
+      const hospital = sanitizeInput(document.getElementById('reqHospital').value);
+      const address = sanitizeInput(document.getElementById('reqAddress').value);
+      const bloodGroup = document.getElementById('reqBloodGroup').value;
+      const units = parseInt(document.getElementById('reqUnits').value, 10);
+      const daysRemaining = parseInt(document.getElementById('reqDays').value, 10);
+
+      const newReq = {
+        id: `REQ-${Math.floor(100 + Math.random() * 899)}`,
+        createdByUserId: appState.currentUser.id,
+        patientName,
+        patientAge,
+        contactPhone,
+        hospital,
+        address,
+        bloodGroup,
+        units,
+        daysRemaining,
+        patientCondition: 'Urgent Medical Need',
+        acceptedBy: null,
+        acceptedByUserId: null,
+        createdAt: new Date().toISOString()
+      };
+
+      appState.requests.unshift(newReq);
+      appState.metrics.totalRequestsCreated += 1;
+
+      const urg = getUrgencyDetails(daysRemaining, bloodGroup);
+
+      dispatchSmsNotification({
+        recipientUserId: appState.currentUser.id,
+        recipientPhone: contactPhone,
+        eventType: 'Emergency Request Broadcast',
+        message: `Request ${newReq.id} (${bloodGroup}, ${units}U) at ${hospital} broadcasted to ${urg.alertedTypes.join(', ')} donors.`
+      });
+
+      const matchingDonors = getEligibleMatchingDonorsForRequest(newReq);
+      matchingDonors.forEach(donor => {
+        if (donor.id !== appState.currentUser.id) {
+          dispatchSmsNotification({
+            recipientUserId: donor.id,
+            recipientPhone: donor.phone,
+            eventType: 'Emergency Blood Request Nearby',
+            message: `Urgent ${bloodGroup} (${units}U) needed at ${hospital}, ${address}. Open Saviour to respond.`
+          });
+        }
+      });
+
+      saveAppState();
+
+      const broadcastText = `🚨 *URGENT BLOOD REQUEST - SAVIOUR* 🩸\n\n*Patient:* ${patientName} (Age: ${patientAge})\n*Blood Group Needed:* *${bloodGroup}* (${units} Units)\n*Urgency:* ${urg.label}\n*Compatible Donors:* ${urg.alertedTypes.join(', ')}\n*Hospital:* ${hospital}\n*Location:* ${address}\n*Contact:* +91 ${contactPhone}`;
+      const waBroadcastUrl = `https://wa.me/?text=${encodeURIComponent(broadcastText)}`;
+
+      document.getElementById('connModalTitle').textContent = 'Emergency Request Broadcasted!';
+      document.getElementById('connModalSubtitle').textContent = `SMS sent • Alerted ${urg.alertedTypes.join(', ')} donors`;
+      document.getElementById('connectionDetailsBody').innerHTML = `
+        <div class="p-3.5 rounded-2xl bg-white border border-slate-200 space-y-1">
+          <p class="text-[11px] uppercase font-bold text-primary">Broadcast Summary (${newReq.id})</p>
+          <p class="text-ink-dark font-bold">${patientName} (${patientAge}y) • ${units} Units of ${bloodGroup}</p>
+          <p class="text-ink">🏥 ${hospital}, ${address}</p>
+          <p class="text-success font-bold">🧬 Compatible Donor Groups Alerted: ${urg.alertedTypes.join(', ')}</p>
+        </div>
+      `;
+      document.getElementById('connectionActionButtons').innerHTML = `
+        <a href="${waBroadcastUrl}" target="_blank" rel="noopener noreferrer" class="flex-1 py-3 px-4 rounded-2xl bg-success hover:bg-success-hover text-white font-extrabold text-xs text-center shadow-sm transition-all flex items-center justify-center gap-2">
+          <span>💬</span> Share Alert Directly on WhatsApp
+        </a>
+      `;
+      document.getElementById('connectionModal').classList.remove('hidden');
+
+      e.target.reset();
+      document.getElementById('reqDays').value = 1;
+      setReqWizardStep(1);
+      refreshUI();
+      switchTab('dashboard');
+    }
+
+    function simulateDayCountdown() {
+      if (appState.requests.length === 0) {
+        showToast('No active requests to countdown.', 'info');
+        return;
+      }
+      let escalatedCount = 0;
+      appState.requests.forEach(req => {
+        if (req.daysRemaining > 0) {
+          const prevTier = getUrgencyDetails(req.daysRemaining, req.bloodGroup).tier;
+          req.daysRemaining -= 1;
+          const newUrg = getUrgencyDetails(req.daysRemaining, req.bloodGroup);
+          if (prevTier !== newUrg.tier) {
+            escalatedCount++;
+            addNotification(`⏳ Escalation: ${req.hospital} (${req.bloodGroup}) shifted ${prevTier} ➔ ${newUrg.tier}!`, req.createdByUserId);
+          }
+        }
+      });
+      saveAppState();
+      showToast(`⏩ Countdown advanced by 1 day. ${escalatedCount} case(s) escalated.`, 'info');
+      refreshUI();
+    }
+
+    function getEligibleMatchingDonorsForRequest(req) {
+      const urg = getUrgencyDetails(req.daysRemaining, req.bloodGroup);
+      return appState.users.filter(u => {
+        if (u.role !== 'Donor' && u.role !== 'Both') return false;
+        if (!urg.alertedTypes.includes(u.bloodGroup)) return false;
+        return checkUserEligibility(u).eligible;
+      });
+    }
+
+    function getUserRelevantRequests(userObj = appState.currentUser) {
+      if (!userObj) return [];
+      return appState.requests.filter(req => {
+        const isOwnRequest = req.createdByUserId === userObj.id;
+        const urg = getUrgencyDetails(req.daysRemaining, req.bloodGroup);
+        const isCompatibleDonor = (userObj.role === 'Donor' || userObj.role === 'Both') && urg.alertedTypes.includes(userObj.bloodGroup);
+        return isOwnRequest || isCompatibleDonor;
+      });
+    }
+
+    function checkUserEligibility(userObj = appState.currentUser) {
+      if (!userObj) return { eligible: false, requiredGap: 60, reasons: ['Not signed in'] };
+      const requiredGap = userObj.gender === 'Male' ? 60 : 120;
+      const reasons = [];
+
+      if (userObj.daysSinceLastDonation <= requiredGap) {
+        reasons.push(`${userObj.gender} donors require > ${requiredGap} days recovery (currently ${userObj.daysSinceLastDonation} days).`);
+      }
+      if (userObj.alcohol36h) {
+        reasons.push('Alcohol/drugs consumed within last 36 hours.');
+      }
+      if (userObj.medsOrIllness) {
+        reasons.push('Active medication/fever in last 30 days or medical condition.');
+      }
+
+      return {
+        eligible: reasons.length === 0,
+        requiredGap,
+        reasons
+      };
+    }
+
+    function respondToRequest(reqId, accepted) {
+      const req = appState.requests.find(r => r.id === reqId);
+      if (!req) return;
+
+      if (!accepted) {
+        showToast(`⏭️ Declined request ${reqId}.`, 'info');
+        return;
+      }
+
+      const elig = checkUserEligibility();
+      if (!elig.eligible) {
+        showToast(`⛔ Ineligible to donate: ${elig.reasons[0]}`, 'urgent');
+        switchTab('profile');
+        return;
+      }
+
+      const urg = getUrgencyDetails(req.daysRemaining, req.bloodGroup);
+      if (!urg.alertedTypes.includes(appState.currentUser.bloodGroup)) {
+        showToast(`⚠️ Blood group ${appState.currentUser.bloodGroup} is not compatible with ${req.bloodGroup}.`, 'urgent');
+        return;
+      }
+
+      req.acceptedBy = appState.currentUser.name;
+      req.acceptedByUserId = appState.currentUser.id;
+      saveAppState();
+
+      const u = appState.currentUser;
+      const receiverPhone = req.contactPhone;
+
+      dispatchSmsNotification({
+        recipientUserId: req.createdByUserId,
+        recipientPhone: receiverPhone,
+        eventType: 'Request Accepted / Match Found',
+        message: `Donor ${u.name} (${u.bloodGroup}, +91 ${u.phone}) accepted your request ${req.id} for ${req.patientName}.`
+      });
+      dispatchSmsNotification({
+        recipientUserId: u.id,
+        recipientPhone: u.phone,
+        eventType: 'New Blood Match Found',
+        message: `You matched with ${req.patientName} at ${req.hospital} (${req.bloodGroup}). Contact: +91 ${receiverPhone}.`
+      });
+
+      const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(req.hospital + ' ' + req.address)}`;
+      const waMessage = `🚨 *SAVIOUR DONATION MATCH* 🩸\n\nHello, I am *${u.name}* (ID: *${u.id}*).\nI have accepted your blood request for *${req.patientName}*.\n\n*Donor Details:*\n• Blood Group: *${u.bloodGroup}*\n• Mobile: +91 ${u.phone}\n\n*Hospital Location:*\n🏥 ${req.hospital}, ${req.address}\n📍 Map: ${mapsUrl}`;
+      const waLink = `https://wa.me/91${receiverPhone}?text=${encodeURIComponent(waMessage)}`;
+
+      document.getElementById('connModalTitle').textContent = 'Donor Match Confirmed!';
+      document.getElementById('connModalSubtitle').textContent = 'SMS sent & WhatsApp coordination ready';
+      document.getElementById('connectionDetailsBody').innerHTML = `
+        <div class="p-3.5 rounded-2xl bg-white border border-slate-200 space-y-1">
+          <p class="text-[11px] uppercase font-bold text-primary">Verified Donor</p>
+          <p class="text-ink-dark font-bold">${u.name} (${u.bloodGroup}) • ID: ${u.id}</p>
+          <p class="text-ink">📱 Mobile: +91 ${u.phone}</p>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-white border border-slate-200 space-y-1">
+          <p class="text-[11px] uppercase font-bold text-accent">Patient &amp; Hospital</p>
+          <p class="text-ink-dark font-bold">${req.patientName} (${req.patientAge}y) — ${req.units} Units (${req.bloodGroup})</p>
+          <p class="text-ink">🏥 ${req.hospital}, ${req.address}</p>
+          <p class="text-ink">📞 Receiver Contact: +91 ${receiverPhone}</p>
+        </div>
+      `;
+      document.getElementById('connectionActionButtons').innerHTML = `
+        <a href="${waLink}" target="_blank" rel="noopener noreferrer" class="flex-1 py-3 px-4 rounded-2xl bg-success hover:bg-success-hover text-white font-extrabold text-xs text-center shadow-sm transition-all flex items-center justify-center gap-2">
+          <span>💬</span> Message on WhatsApp
+        </a>
+        <a href="tel:+91${receiverPhone}" class="py-3 px-4 rounded-2xl bg-accent hover:bg-accent-hover text-white font-extrabold text-xs text-center transition-all flex items-center justify-center gap-2">
+          <span>📞</span> Call +91 ${receiverPhone}
+        </a>
+      `;
+      document.getElementById('connectionModal').classList.remove('hidden');
+
+      refreshUI();
+    }
+
+    function connectWithMatchedDonor(donorId, reqId) {
+      const donor = appState.users.find(u => u.id === donorId);
+      const req = appState.requests.find(r => r.id === reqId);
+      if (!donor || !req) return;
+
+      const waMsg = `🩸 *SAVIOUR BLOOD REQUEST* 🩸\n\nHello *${donor.name}*, your blood group (*${donor.bloodGroup}*) matches our urgent requirement for *${req.patientName}* (${req.units}U of ${req.bloodGroup}) at *${req.hospital}, ${req.address}*.\nPlease let us know if you are available to donate.`;
+      const waUrl = `https://wa.me/91${donor.phone}?text=${encodeURIComponent(waMsg)}`;
+
+      document.getElementById('connModalTitle').textContent = `Contact Matched Donor (${donor.bloodGroup})`;
+      document.getElementById('connModalSubtitle').textContent = 'Direct WhatsApp & Phone Coordination';
+      document.getElementById('connectionDetailsBody').innerHTML = `
+        <div class="p-3.5 rounded-2xl bg-white border border-slate-200 space-y-1">
+          <p class="text-ink-dark font-bold">${donor.name} • Blood Group: <span class="text-primary">${donor.bloodGroup}</span></p>
+          <p class="text-ink">📍 Area: ${donor.address}</p>
+          <p class="text-ink">📱 Mobile: +91 ${donor.phone}</p>
+        </div>
+      `;
+      document.getElementById('connectionActionButtons').innerHTML = `
+        <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="flex-1 py-3 px-4 rounded-2xl bg-success hover:bg-success-hover text-white font-extrabold text-xs text-center shadow-sm transition-all flex items-center justify-center gap-2">
+          <span>💬</span> Message Donor on WhatsApp
+        </a>
+        <a href="tel:+91${donor.phone}" class="py-3 px-4 rounded-2xl bg-accent hover:bg-accent-hover text-white font-extrabold text-xs text-center transition-all flex items-center justify-center gap-2">
+          <span>📞</span> Call +91 ${donor.phone}
+        </a>
+      `;
+      document.getElementById('connectionModal').classList.remove('hidden');
+    }
+
+    function shareMyAvailabilityOnWhatsApp() {
+      const u = appState.currentUser;
+      if (!u) return;
+      const msg = `🩸 *SAVIOUR VERIFIED DONOR* 🩸\n\nName: *${u.name}*\nBlood Group: *${u.bloodGroup}*\nArea: ${u.address}\nContact: +91 ${u.phone}\n\nAvailable for emergency blood donation requests.`;
+      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+    }
+
+    function closeConnectionModal() {
+      document.getElementById('connectionModal').classList.add('hidden');
+    }
+
+    function markBloodReceived(reqId) {
+      const idx = appState.requests.findIndex(r => r.id === reqId);
+      if (idx === -1) return;
+
+      const completedReq = appState.requests[idx];
+      appState.requests.splice(idx, 1);
+
+      appState.metrics.totalDonationsCompleted += completedReq.units;
+      appState.metrics.totalMatchesCompleted += 1;
+
+      const donorId = completedReq.acceptedByUserId || appState.currentUser.id;
+      const donor = appState.users.find(u => u.id === donorId);
+      if (donor) {
+        donor.unitsDonated += completedReq.units;
+        donor.daysSinceLastDonation = 0;
+      }
+
+      appState.completedDonations.unshift({
+        id: `DON-${Math.floor(1000 + Math.random() * 9000)}`,
+        requestId: completedReq.id,
+        donorId: donor ? donor.id : 'DIRECT',
+        donorName: donor ? donor.name : 'Verified Donor',
+        receiverUserId: completedReq.createdByUserId,
+        patientName: completedReq.patientName,
+        hospital: completedReq.hospital,
+        bloodGroup: completedReq.bloodGroup,
+        units: completedReq.units,
+        completedAt: new Date().toLocaleDateString()
+      });
+
+      dispatchSmsNotification({
+        recipientUserId: completedReq.createdByUserId,
+        recipientPhone: completedReq.contactPhone,
+        eventType: 'Donation Confirmation',
+        message: `Donation confirmed for ${completedReq.patientName} (${completedReq.units}U ${completedReq.bloodGroup}) at ${completedReq.hospital}.`
+      });
+      if (donor) {
+        dispatchSmsNotification({
+          recipientUserId: donor.id,
+          recipientPhone: donor.phone,
+          eventType: 'Donation Confirmation',
+          message: `Thank you ${donor.name}! Your ${completedReq.units}U ${completedReq.bloodGroup} donation is verified. ${completedReq.units * 3} lives impacted!`
+        });
+      }
+
+      saveAppState();
+      showToast(`🎉 Blood Received confirmed! +${completedReq.units} units recorded.`, 'success');
+      syncProfileInputsFromCurrentUser();
+      refreshUI();
+    }
+
+    // ==================== USER CRUD, EXPORTS & REPORTS ====================
+    function openEditUserModal(userId) {
+      const user = appState.users.find(u => u.id === userId);
+      if (!user) return;
+      document.getElementById('editUserId').value = user.id;
+      document.getElementById('editUserName').value = user.name;
+      document.getElementById('editUserRole').value = user.role;
+      document.getElementById('editUserBlood').value = user.bloodGroup;
+      document.getElementById('editUserPhone').value = user.phone;
+      document.getElementById('editUserEmail').value = user.email;
+      document.getElementById('editUserAddress').value = user.address;
+      document.getElementById('editUserDays').value = user.daysSinceLastDonation;
+      document.getElementById('userCrudModal').classList.remove('hidden');
+    }
+
+    function closeUserCrudModal() {
+      document.getElementById('userCrudModal').classList.add('hidden');
+    }
+
+    function handleSaveUserEdit(e) {
+      e.preventDefault();
+      const userId = document.getElementById('editUserId').value;
+      const user = appState.users.find(u => u.id === userId);
+      if (!user) return;
+
+      const phone = sanitizeInput(document.getElementById('editUserPhone').value);
+      const email = sanitizeInput(document.getElementById('editUserEmail').value);
+
+      if (!/^[6-9]\d{9}$/.test(phone)) {
+        showToast('❌ Mobile must be 10 digits starting with 6–9.', 'urgent');
+        return;
+      }
+
+      const duplicate = appState.users.find(u => u.id !== userId && (u.phone === phone || u.email.toLowerCase() === email.toLowerCase()));
+      if (duplicate) {
+        showToast(`❌ Mobile or email already belongs to ${duplicate.id}.`, 'urgent');
+        return;
+      }
+
+      user.name = sanitizeInput(document.getElementById('editUserName').value);
+      user.role = document.getElementById('editUserRole').value;
+      user.bloodGroup = document.getElementById('editUserBlood').value;
+      user.phone = phone;
+      user.email = email;
+      user.address = sanitizeInput(document.getElementById('editUserAddress').value);
+      user.daysSinceLastDonation = parseInt(document.getElementById('editUserDays').value || 999, 10);
+
+      if (appState.currentUser && appState.currentUser.id === user.id) {
+        appState.currentUser = user;
+        syncProfileInputsFromCurrentUser();
+      }
+
+      saveAppState();
+      closeUserCrudModal();
+      addNotification(`✏️ Updated user record for ${user.name} (${user.id}).`, user.id);
+      showToast(`✅ Record ${user.id} updated successfully.`, 'success');
+      if (isAdminAuthenticated) renderAdminPortal();
+      refreshUI();
+    }
+
+    function confirmDeleteUser(userId) {
+      if (!isAdminAuthenticated) return;
+      const target = appState.users.find(u => u.id === userId);
+      if (!target) return;
+
+      document.getElementById('confirmModalTitle').textContent = 'Delete User Record?';
+      document.getElementById('confirmModalSubtitle').textContent = `Permanent removal of ${target.id}`;
+      document.getElementById('confirmModalBody').innerHTML = `Are you sure you want to permanently delete <strong>${target.name}</strong> (${target.role}, ${target.bloodGroup}) from the Saviour registry?`;
+
+      const proceedBtn = document.getElementById('confirmModalProceedBtn');
+      proceedBtn.onclick = () => {
+        appState.users = appState.users.filter(u => u.id !== userId);
+        saveAppState();
+        closeConfirmModal();
+        showToast(`🗑️ Record ${target.id} deleted.`, 'info');
+        renderAdminPortal();
+        syncPublicStatsEverywhere();
+      };
+
+      document.getElementById('confirmActionModal').classList.remove('hidden');
+    }
+
+    function openResetDatabaseModal() {
+      if (!isAdminAuthenticated) return;
+      document.getElementById('confirmModalTitle').textContent = 'Reset Entire Database?';
+      document.getElementById('confirmModalSubtitle').textContent = 'Admin-only destructive action';
+      document.getElementById('confirmModalBody').innerHTML = `This will permanently wipe <strong>all registered users, requests, SMS logs, and analytics counters</strong> and restore a clean empty database.`;
+
+      const proceedBtn = document.getElementById('confirmModalProceedBtn');
+      proceedBtn.onclick = () => {
+        localStorage.removeItem(STORAGE_KEY);
+        appState = createCleanState();
+        saveAppState();
+        closeConfirmModal();
+        exitAdminPortal();
+        showToast('🔄 Database reset to clean empty state.', 'info');
+      };
+
+      document.getElementById('confirmActionModal').classList.remove('hidden');
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('confirmActionModal').classList.add('hidden');
+    }
+
+    function exportRecords(format) {
+      if (!isAdminAuthenticated) {
+        showToast('🔒 Export restricted to Developer/Admin only.', 'urgent');
+        return;
+      }
+      if (appState.users.length === 0) {
+        showToast('⚠️ No user records available to export.', 'urgent');
+        return;
+      }
+
+      const dateStr = new Date().toISOString().slice(0, 10);
+      if (format === 'json') {
+        const analytics = computeAnalytics();
+        const exportPayload = {
+          exportedAt: new Date().toISOString(),
+          summaryMetrics: analytics,
+          registeredUsers: appState.users,
+          activeRequests: appState.requests,
+          completedDonations: appState.completedDonations
+        };
+        const blob = new Blob([JSON.stringify(exportPayload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `Saviour_Admin_Database_${dateStr}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast(`📦 Exported ${appState.users.length} records to JSON.`, 'success');
+      } else {
+        const headers = ['User ID', 'Role', 'Full Name', 'DOB', 'Age', 'Gender', 'Blood Group', 'Mobile', 'Email', 'Address', 'Days Since Last Donation', 'Units Donated'];
+        const rows = appState.users.map(u => [
+          u.id,
+          u.role,
+          `"${u.name}"`,
+          u.dob || '',
+          u.age,
+          u.gender,
+          u.bloodGroup,
+          u.phone,
+          u.email,
+          `"${u.address}"`,
+          u.daysSinceLastDonation > 900 ? 'Never' : u.daysSinceLastDonation,
+          u.unitsDonated
+        ].join(','));
+
+        const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows].join('\n');
+        const link = document.createElement('a');
+        link.setAttribute('href', encodeURI(csvContent));
+        link.setAttribute('download', `Saviour_Admin_Users_${dateStr}.csv`);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        showToast(`⬇️ Exported ${appState.users.length} records to CSV.`, 'success');
+      }
+    }
+
+    function downloadAdminReport() {
+      if (!isAdminAuthenticated) return;
+      const a = computeAnalytics();
+      const now = new Date().toLocaleString();
+      const distLines = Object.entries(a.bloodDistribution)
+        .map(([bg, count]) => `  - ${bg.padEnd(4, ' ')}: ${count} registered user(s)`)
+        .join('\n');
+
+      const reportText = [
+        '==============================================================',
+        '       SAVIOUR - BLOOD DONATION & MANAGEMENT PLATFORM',
+        '                 OFFICIAL ADMIN ANALYTICS REPORT',
+        '==============================================================',
+        `Generated On              : ${now}`,
+        '',
+        '1. USER & ROLE SUMMARY',
+        `  - Total Registered Users : ${a.totalUsers}`,
+        `  - Total Donors           : ${a.totalDonors}`,
+        `  - Active Eligible Donors : ${a.activeEligibleDonors}`,
+        `  - Total Receivers        : ${a.totalReceivers}`,
+        '',
+        '2. OPERATIONAL & ACCOMPLISHMENT METRICS',
+        `  - Total Blood Requests   : ${a.totalRequests}`,
+        `  - Active Open Requests   : ${appState.requests.length}`,
+        `  - Donation Matches Done  : ${a.totalMatches}`,
+        `  - Successful Donations   : ${a.totalDonations} Units`,
+        `  - Lives Saved (3x Impact): ${a.totalLivesSaved}`,
+        '',
+        '3. BLOOD GROUP DISTRIBUTION',
+        distLines,
+        '=============================================================='
+      ].join('\n');
+
+      const blob = new Blob([reportText], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `Saviour_Admin_Report_${new Date().toISOString().slice(0, 10)}.txt`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      showToast('📄 Official Admin Report downloaded!', 'success');
+    }
+
+    // ==================== RENDERING & NAVIGATION ====================
+    function evaluateDonorEligibility() {
+      if (!appState.currentUser) return;
+      appState.currentUser.gender = document.getElementById('screenGender').value;
+      appState.currentUser.daysSinceLastDonation = parseInt(document.getElementById('screenDaysSince').value || 0, 10);
+      appState.currentUser.alcohol36h = document.getElementById('screenAlcohol').checked;
+      appState.currentUser.medsOrIllness = document.getElementById('screenMeds').checked || document.getElementById('screenIllness').checked;
+      saveAppState();
+
+      const elig = checkUserEligibility();
+      const box = document.getElementById('eligibilityFeedbackBox');
+
+      if (elig.eligible) {
+        box.className = 'p-4 rounded-2xl bg-success-soft border border-green-200 text-xs text-success font-semibold';
+        box.textContent = '✅ All clinical and recovery gap standards met. You are cleared to donate blood.';
+      } else {
+        box.className = 'p-4 rounded-2xl bg-primary-soft border border-primary-border text-xs text-primary font-semibold';
+        box.innerHTML = `⛔ Donation Restricted:<br/>• ${elig.reasons.join('<br/>• ')}`;
+      }
+      refreshUI();
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
+      document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        if (btn.dataset.tab === tabId) {
+          btn.classList.add('bg-primary', 'text-white', 'shadow-sm');
+          btn.classList.remove('text-ink', 'bg-white');
+        } else {
+          btn.classList.remove('bg-primary', 'text-white', 'shadow-sm');
+          btn.classList.add('text-ink');
+        }
+      });
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      const borderColor = type === 'success' ? 'border-success' : type === 'urgent' ? 'border-primary' : 'border-accent';
+      toast.className = `pointer-events-auto health-card ${borderColor} border-l-4 rounded-2xl p-3.5 text-xs text-ink-dark font-semibold shadow-xl transition-all duration-300`;
+      toast.innerHTML = message;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 300);
+      }, 4000);
+    }
+
+    function addNotification(text, userId) {
+      appState.notifications.unshift({
+        userId: userId || (appState.currentUser ? appState.currentUser.id : 'SYSTEM'),
+        text,
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      });
+      if (appState.notifications.length > 50) appState.notifications.pop();
+      saveAppState();
+    }
+
+    function refreshUI() {
+      syncPublicStatsEverywhere();
+      if (!appState.currentUser) return;
+
+      const u = appState.currentUser;
+      const elig = checkUserEligibility();
+      const relevantRequests = getUserRelevantRequests(u);
+      const myOwnRequests = appState.requests.filter(r => r.createdByUserId === u.id);
+      const myCompletedDonations = appState.completedDonations.filter(d => d.donorId === u.id || d.receiverUserId === u.id);
+      const mySmsLogs = appState.smsLogs.filter(s => s.recipientUserId === u.id);
+
+      document.querySelectorAll('.nav-match-count').forEach(el => el.textContent = relevantRequests.length);
+      document.querySelectorAll('.nav-sms-count').forEach(el => el.textContent = mySmsLogs.length);
+
+      document.getElementById('myPersonalRequestsCount').textContent = myOwnRequests.length;
+      document.getElementById('myPersonalMatchesCount').textContent = relevantRequests.length;
+      document.getElementById('myPersonalDonationsCount').textContent = u.unitsDonated;
+      document.getElementById('myPersonalLivesHelped').textContent = u.unitsDonated * 3;
+
+      document.getElementById('headerUserName').textContent = u.name;
+      document.getElementById('headerUserBlood').textContent = u.bloodGroup;
+      document.getElementById('headerDonorId').textContent = u.id;
+      document.getElementById('donateTabUserBlood').textContent = u.bloodGroup;
+      document.getElementById('cardMatchBlood').textContent = u.bloodGroup;
+
+      document.getElementById('dashUserName').textContent = u.name;
+      document.getElementById('dashDonorId').textContent = u.id;
+      document.getElementById('dashRoleBadge').textContent = u.role;
+      document.getElementById('dashBloodGroup').textContent = u.bloodGroup;
+      document.getElementById('dashUserLocation').textContent = u.address;
+      document.getElementById('dashGender').textContent = u.gender;
+      document.getElementById('dashDaysAgo').textContent = u.daysSinceLastDonation > 900 ? 'Never donated' : `${u.daysSinceLastDonation} days ago`;
+      document.getElementById('dashGapRule').textContent = `> ${elig.requiredGap} Days`;
+
+      const dashBadge = document.getElementById('dashEligibilityBadge');
+      const profPill = document.getElementById('profEligibilityPill');
+      if (elig.eligible) {
+        dashBadge.className = 'px-3 py-1.5 rounded-full text-xs font-bold bg-success-soft text-success border border-green-200';
+        dashBadge.textContent = '✅ Eligible to Donate';
+        profPill.className = 'px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-success-soft text-success border border-green-200';
+        profPill.textContent = '✅ ELIGIBLE TO DONATE';
+      } else {
+        dashBadge.className = 'px-3 py-1.5 rounded-full text-xs font-bold bg-primary-soft text-primary border border-primary-border';
+        dashBadge.textContent = '⏳ Recovery / Ineligible';
+        profPill.className = 'px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-primary-soft text-primary border border-primary-border';
+        profPill.textContent = '⛔ INELIGIBLE CURRENTLY';
+      }
+
+      document.getElementById('profAvatarBlood').textContent = u.bloodGroup;
+      document.getElementById('profName').textContent = u.name;
+      document.getElementById('profIdDisplay').textContent = `ID: ${u.id}`;
+      document.getElementById('profRole').textContent = u.role;
+      document.getElementById('profGenderAge').textContent = `${u.gender} • ${u.age} yrs`;
+      document.getElementById('profMobile').textContent = `+91 ${u.phone}`;
+      document.getElementById('profEmail').textContent = u.email;
+      document.getElementById('profAddress').textContent = u.address;
+      document.getElementById('profTotalUnits').textContent = `${u.unitsDonated} Units`;
+
+      renderDashboardUrgentList(relevantRequests);
+      renderAllRequests(relevantRequests);
+      renderRelevantMatchingDonorsForUser(myOwnRequests);
+      renderPersonalNotifications(u.id);
+      renderSmsLogsForUser(mySmsLogs);
+      renderPersonalHistory(myOwnRequests, myCompletedDonations);
+    }
+
+    function renderDashboardUrgentList(relevantRequests) {
+      const container = document.getElementById('dashboardUrgentList');
+      document.getElementById('activeRequestCountLabel').textContent = `${relevantRequests.length} Relevant Case(s)`;
+
+      if (relevantRequests.length === 0) {
+        container.innerHTML = `
+          <div class="p-8 text-center rounded-2xl bg-slate-50 border border-dashed border-slate-300 space-y-2">
+            <p class="text-sm font-bold text-ink-dark">No Compatible Matches or Active Requests Right Now</p>
+            <p class="text-xs text-ink-muted">You will automatically receive an SMS &amp; WhatsApp alert when a compatible emergency request matches your blood group (${appState.currentUser.bloodGroup}).</p>
+            <button onclick="switchTab('request')" class="mt-2 px-4 py-2 rounded-xl bg-primary text-white text-xs font-bold">
+              + Post Blood Request
+            </button>
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = relevantRequests.map(req => {
+        const urg = getUrgencyDetails(req.daysRemaining, req.bloodGroup);
+        const isOwn = req.createdByUserId === appState.currentUser.id;
+        const canDonateToThis = urg.alertedTypes.includes(appState.currentUser.bloodGroup);
+
+        return `
+          <div class="p-4 rounded-2xl bg-slate-50 border ${urg.tier === 'Priority' || urg.tier === 'High' ? 'border-primary-border' : 'border-slate-200'} flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-lg bg-primary text-white font-black text-xs">${req.bloodGroup}</span>
+                <span class="text-sm font-extrabold text-ink-dark">${req.hospital}</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${urg.badgeClass}">${urg.label}</span>
+                ${isOwn ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-accent-soft text-accent">My Request</span>' : ''}
+              </div>
+              <p class="text-xs text-ink">Patient: <strong>${req.patientName}</strong> (${req.patientAge}y) • <strong class="text-ink-dark">${req.units} Units</strong> • ${req.daysRemaining}d left</p>
+              <p class="text-xs text-ink-muted">📍 ${req.address}</p>
+              <p class="text-[11px] text-ink-muted">
+                Compatible Types: <span class="text-primary font-bold">${urg.alertedTypes.join(', ')}</span>
+                ${canDonateToThis ? '<span class="ml-1.5 text-success font-bold">• Compatible with your blood group</span>' : ''}
+              </p>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+              ${!isOwn ? `
+                <button onclick="respondToRequest('${req.id}', true)" class="px-3.5 py-2 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs font-bold transition-all shadow-sm">
+                  ${req.acceptedBy ? '📲 WhatsApp Link' : 'Donate? Yes'}
+                </button>` : ''}
+              ${isOwn ? `
+                <button onclick="markBloodReceived('${req.id}')" class="px-3 py-2 rounded-xl bg-success hover:bg-success-hover text-white text-xs font-bold transition-all">
+                  ✓ Mark Received
+                </button>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderAllRequests(relevantRequests = getUserRelevantRequests()) {
+      const container = document.getElementById('allRequestsContainer');
+      const filter = document.getElementById('filterUrgency').value;
+
+      const filtered = relevantRequests.filter(req => {
+        if (filter === 'ALL') return true;
+        return getUrgencyDetails(req.daysRemaining, req.bloodGroup).tier === filter;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="col-span-full p-8 text-center text-sm text-ink-muted bg-slate-50 rounded-2xl border border-dashed border-slate-300">No compatible blood requests match your profile right now.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(req => {
+        const urg = getUrgencyDetails(req.daysRemaining, req.bloodGroup);
+        const isCompatible = urg.alertedTypes.includes(appState.currentUser.bloodGroup);
+        const isOwn = req.createdByUserId === appState.currentUser.id;
+
+        return `
+          <div class="health-card-soft-red rounded-2xl p-5 flex flex-col justify-between space-y-4">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold ${urg.badgeClass}">${urg.label}</span>
+                <span class="text-xs font-mono text-ink-muted">${req.id}</span>
+              </div>
+              <div class="flex items-center gap-3 pt-1">
+                <div class="w-12 h-12 rounded-2xl bg-primary flex items-center justify-center text-lg font-black text-white shrink-0">
+                  ${req.bloodGroup}
+                </div>
+                <div>
+                  <h4 class="text-base font-extrabold text-ink-dark">${req.hospital}</h4>
+                  <p class="text-xs text-ink">📍 ${req.address}</p>
+                </div>
+              </div>
+              <div class="bg-white p-3 rounded-xl text-xs space-y-1 border border-slate-200">
+                <p class="text-ink">👤 Patient: <strong class="text-ink-dark">${req.patientName}</strong> (Age: ${req.patientAge})</p>
+                <p class="text-ink">🩸 Required: <strong class="text-ink-dark">${req.units} Units</strong></p>
+                <p class="text-ink">📡 Scope: <strong class="text-ink-dark">${urg.radius}</strong></p>
+                <p class="text-ink">🧬 Compatible Types: <strong class="text-primary">${urg.alertedTypes.join(', ')}</strong></p>
+              </div>
+            </div>
+
+            <div class="pt-2 border-t border-primary-border flex flex-wrap items-center justify-between gap-2">
+              ${!isOwn ? `
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-semibold text-ink">Respond:</span>
+                  <button onclick="respondToRequest('${req.id}', true)" class="px-3.5 py-1.5 rounded-xl ${isCompatible ? 'bg-primary hover:bg-primary-hover text-white' : 'bg-slate-200 text-ink-muted'} text-xs font-bold transition-all">
+                    Accept &amp; WhatsApp 🩸
+                  </button>
+                  <button onclick="respondToRequest('${req.id}', false)" class="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-ink border border-slate-300 text-xs font-semibold">
+                    Decline
+                  </button>
+                </div>` : '<span class="text-xs font-bold text-accent">Posted by you</span>'}
+              ${isOwn ? `
+                <button onclick="markBloodReceived('${req.id}')" class="px-3 py-1.5 rounded-xl bg-success hover:bg-success-hover text-white text-xs font-bold transition-all">
+                  Blood Received ✓
+                </button>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderRelevantMatchingDonorsForUser(myOwnRequests) {
+      const grid = document.getElementById('relevantMatchingDonorsGrid');
+      const countBadge = document.getElementById('relevantDonorMatchCount');
+
+      if (myOwnRequests.length === 0) {
+        countBadge.textContent = '0 Active Requests';
+        grid.innerHTML = `<div class="col-span-full p-6 text-center text-xs text-ink-muted bg-slate-50 rounded-2xl border border-dashed border-slate-300">Post an active blood request to view eligible matching donors in your area. Complete user records remain private.</div>`;
+        return;
+      }
+
+      const matchedPairs = [];
+      myOwnRequests.forEach(req => {
+        const donors = getEligibleMatchingDonorsForRequest(req);
+        donors.forEach(d => {
+          if (d.id !== appState.currentUser.id) {
+            matchedPairs.push({ donor: d, request: req });
+          }
+        });
+      });
+
+      countBadge.textContent = `${matchedPairs.length} Available Match(es)`;
+
+      if (matchedPairs.length === 0) {
+        grid.innerHTML = `<div class="col-span-full p-6 text-center text-xs text-ink-muted bg-slate-50 rounded-2xl border border-dashed border-slate-300">No clinically available donors currently match your active request blood group. Automated SMS alerts will trigger as soon as a matching donor registers.</div>`;
+        return;
+      }
+
+      grid.innerHTML = matchedPairs.map(({ donor, request }) => `
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col justify-between space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <div class="w-10 h-10 rounded-xl bg-primary-soft border border-primary-border flex items-center justify-center font-black text-primary text-sm">
+                ${donor.bloodGroup}
+              </div>
+              <div>
+                <h4 class="text-sm font-extrabold text-ink-dark">${donor.name}</h4>
+                <p class="text-[11px] text-ink-muted">📍 ${donor.address}</p>
+              </div>
+            </div>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-success-soft text-success">✅ Available</span>
+          </div>
+          <p class="text-[11px] text-ink">Matches Request: <strong class="text-ink-dark">${request.id}</strong> (${request.bloodGroup} needed)</p>
+          <button onclick="connectWithMatchedDonor('${donor.id}', '${request.id}')" class="w-full py-2 rounded-xl bg-success hover:bg-success-hover text-white text-xs font-bold transition-all">
+            💬 Contact via WhatsApp / Call
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function renderPersonalNotifications(userId) {
+      const feed = document.getElementById('notificationsFeed');
+      const userNotifs = appState.notifications.filter(n => n.userId === userId);
+      if (userNotifs.length === 0) {
+        feed.innerHTML = `<p class="text-xs text-ink-muted p-4 text-center bg-slate-50 rounded-2xl">No personal alerts yet.</p>`;
+        return;
+      }
+      feed.innerHTML = userNotifs.map(n => `
+        <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 text-xs flex items-start justify-between gap-2">
+          <p class="text-ink-dark leading-relaxed">${n.text}</p>
+          <span class="text-[10px] text-ink-muted whitespace-nowrap font-medium">${n.time}</span>
+        </div>
+      `).join('');
+    }
+
+    function renderSmsLogsForUser(mySmsLogs) {
+      const container = document.getElementById('smsGatewayLogContainer');
+      if (mySmsLogs.length === 0) {
+        container.innerHTML = `<div class="p-6 text-center text-xs text-ink-muted bg-slate-50 rounded-2xl border border-dashed border-slate-300">No SMS alerts dispatched to your mobile yet.</div>`;
+        return;
+      }
+      container.innerHTML = mySmsLogs.map(s => `
+        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
+          <div class="flex items-center justify-between text-[11px]">
+            <span class="px-2 py-0.5 rounded-md bg-accent-soft text-accent font-bold">📱 ${s.eventType}</span>
+            <span class="text-success font-bold">✓ ${s.status} • ${s.sentAt}</span>
+          </div>
+          <p class="text-xs text-ink-dark font-medium">${s.message}</p>
+          <p class="text-[10px] text-ink-muted font-mono">To: +91 ${s.recipientPhone} • Gateway ID: ${s.id}</p>
+        </div>
+      `).join('');
+    }
+
+    function renderPersonalHistory(myOwnRequests, myCompletedDonations) {
+      const container = document.getElementById('personalHistoryContainer');
+      if (myOwnRequests.length === 0 && myCompletedDonations.length === 0) {
+        container.innerHTML = `<div class="col-span-full p-6 text-center text-xs text-ink-muted bg-slate-50 rounded-2xl border border-dashed border-slate-300">Your personal donation and blood request history will appear here once you donate or submit a request.</div>`;
+        return;
+      }
+
+      const completedCards = myCompletedDonations.map(d => `
+        <div class="p-4 rounded-2xl bg-success-soft/50 border border-green-200 space-y-1 text-xs">
+          <div class="flex justify-between font-bold">
+            <span class="text-success">✅ Completed Donation (${d.id})</span>
+            <span class="text-ink-muted">${d.completedAt}</span>
+          </div>
+          <p class="text-ink-dark font-extrabold">${d.units} Units (${d.bloodGroup}) • ${d.hospital}</p>
+          <p class="text-ink">Patient: ${d.patientName} • Lives Impacted: <strong>${d.units * 3}</strong></p>
+        </div>
+      `).join('');
+
+      const activeCards = myOwnRequests.map(r => `
+        <div class="p-4 rounded-2xl bg-primary-soft/50 border border-primary-border space-y-1 text-xs">
+          <div class="flex justify-between font-bold">
+            <span class="text-primary">🩸 Active Request (${r.id})</span>
+            <span class="text-ink-muted">${r.daysRemaining}d remaining</span>
+          </div>
+          <p class="text-ink-dark font-extrabold">${r.units} Units (${r.bloodGroup}) • ${r.hospital}</p>
+          <p class="text-ink">Patient: ${r.patientName} • Status: <strong>${r.acceptedBy ? 'Matched with ' + r.acceptedBy : 'Awaiting Donor'}</strong></p>
+        </div>
+      `).join('');
+
+      container.innerHTML = completedCards + activeCards;
+    }
+
+    function renderAdminPortal() {
+      if (!isAdminAuthenticated) return;
+      const analytics = syncPublicStatsEverywhere();
+
+      document.getElementById('adminOpenReqCount').textContent = appState.requests.length;
+      document.getElementById('adminCompletedMatchCount').textContent = appState.completedDonations.length;
+      document.getElementById('reportActiveDonorsBadge').textContent = `${analytics.activeEligibleDonors} Active Donors`;
+
+      renderAdminUsersDirectory();
+      renderAdminAllRequests();
+      renderAdminCompletedMatches();
+      renderBloodDistribution(analytics);
+      renderAdminGlobalSmsLogs();
+    }
+
+    function renderAdminUsersDirectory() {
+      const grid = document.getElementById('registeredUsersGrid');
+      if (!grid || !isAdminAuthenticated) return;
+
+      const query = sanitizeInput(document.getElementById('registrySearchInput')?.value || '').toLowerCase();
+      const roleFilter = document.getElementById('registryRoleFilter')?.value || 'ALL';
+      const bloodFilter = document.getElementById('registryBloodFilter')?.value || 'ALL';
+
+      const filteredUsers = appState.users.filter(user => {
+        const matchesRole = roleFilter === 'ALL' || user.role === roleFilter;
+        const matchesBlood = bloodFilter === 'ALL' || user.bloodGroup === bloodFilter;
+        const matchesQuery = !query ||
+          user.name.toLowerCase().includes(query) ||
+          user.id.toLowerCase().includes(query) ||
+          user.phone.includes(query) ||
+          user.email.toLowerCase().includes(query) ||
+          user.address.toLowerCase().includes(query);
+        return matchesRole && matchesBlood && matchesQuery;
+      });
+
+      if (filteredUsers.length === 0) {
+        grid.innerHTML = `<div class="col-span-full p-8 text-center text-sm text-ink-muted bg-slate-50 rounded-2xl border border-dashed border-slate-300">No registered user records found.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filteredUsers.map(u => {
+        const elig = checkUserEligibility(u);
+        const roleBadgeColor = u.role === 'Donor'
+          ? 'bg-primary-soft text-primary'
+          : u.role === 'Receiver'
+          ? 'bg-accent-soft text-accent'
+          : 'bg-purple-100 text-purple-700';
+
+        return `
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col justify-between space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <div class="w-10 h-10 rounded-xl bg-primary-soft border border-primary-border flex items-center justify-center font-black text-primary text-sm">
+                  ${u.bloodGroup}
+                </div>
+                <div>
+                  <h4 class="text-sm font-extrabold text-ink-dark">${u.name}</h4>
+                  <div class="flex items-center gap-1.5 mt-0.5">
+                    <span class="text-[11px] font-mono text-ink-muted">${u.id}</span>
+                    <span class="px-1.5 py-0.2 rounded text-[10px] font-bold ${roleBadgeColor}">${u.role}</span>
+                  </div>
+                </div>
+              </div>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${elig.eligible ? 'bg-success-soft text-success' : 'bg-amber-100 text-amber-800'}">
+                ${elig.eligible ? '✅ Eligible' : '⏳ Recovery'}
+              </span>
+            </div>
+
+            <div class="text-xs text-ink space-y-1 pt-2 border-t border-slate-200">
+              <p>👤 ${u.gender} • ${u.age} yrs</p>
+              <p>📱 +91 ${u.phone}</p>
+              <p>✉️ ${u.email}</p>
+              <p>📍 ${u.address}</p>
+              <p class="text-[11px] text-ink-muted">🩸 Units Donated: <strong>${u.unitsDonated}</strong></p>
+            </div>
+
+            <div class="pt-2 border-t border-slate-200 flex items-center justify-end gap-2">
+              <button onclick="openEditUserModal('${u.id}')" class="px-3 py-1.5 rounded-xl bg-white hover:bg-accent text-ink-dark hover:text-white border border-slate-300 text-xs font-bold transition-all">
+                ✏️ Edit
+              </button>
+              <button onclick="confirmDeleteUser('${u.id}')" class="px-3 py-1.5 rounded-xl bg-white hover:bg-primary text-primary hover:text-white border border-primary-border text-xs font-bold transition-all">
+                🗑️ Delete
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderAdminAllRequests() {
+      const grid = document.getElementById('adminAllRequestsGrid');
+      if (!grid) return;
+      if (appState.requests.length === 0) {
+        grid.innerHTML = `<div class="col-span-full p-6 text-center text-xs text-ink-muted bg-slate-50 rounded-2xl">No active blood requests in database.</div>`;
+        return;
+      }
+      grid.innerHTML = appState.requests.map(r => `
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs space-y-1">
+          <div class="flex justify-between font-bold">
+            <span class="text-primary">${r.id} • ${r.bloodGroup} (${r.units} Units)</span>
+            <span>${r.daysRemaining}d left</span>
+          </div>
+          <p class="font-extrabold text-ink-dark">${r.patientName} (${r.patientAge}y) @ ${r.hospital}</p>
+          <p class="text-ink">📍 ${r.address} • 📞 +91 ${r.contactPhone}</p>
+          <p class="text-ink-muted">Created By: ${r.createdByUserId} • Matched Donor: ${r.acceptedBy || 'Pending'}</p>
+        </div>
+      `).join('');
+    }
+
+    function renderAdminCompletedMatches() {
+      const grid = document.getElementById('adminCompletedMatchesGrid');
+      if (!grid) return;
+      if (appState.completedDonations.length === 0) {
+        grid.innerHTML = `<div class="col-span-full p-6 text-center text-xs text-ink-muted bg-slate-50 rounded-2xl">No completed donations logged yet.</div>`;
+        return;
+      }
+      grid.innerHTML = appState.completedDonations.map(d => `
+        <div class="p-4 rounded-2xl bg-success-soft/50 border border-green-200 text-xs space-y-1">
+          <div class="flex justify-between font-bold text-success">
+            <span>✅ ${d.id} (Req: ${d.requestId})</span>
+            <span>${d.completedAt}</span>
+          </div>
+          <p class="font-extrabold text-ink-dark">Donor: ${d.donorName} (${d.donorId}) ➔ Patient: ${d.patientName}</p>
+          <p class="text-ink">🏥 ${d.hospital} • ${d.units} Units (${d.bloodGroup}) • Lives Saved: ${d.units * 3}</p>
+        </div>
+      `).join('');
+    }
+
+    function renderAdminGlobalSmsLogs() {
+      const container = document.getElementById('adminGlobalSmsLog');
+      if (!container) return;
+      if (appState.smsLogs.length === 0) {
+        container.innerHTML = `<p class="text-xs text-ink-muted p-4 text-center bg-slate-50 rounded-2xl">No SMS logs recorded yet.</p>`;
+        return;
+      }
+      container.innerHTML = appState.smsLogs.map(s => `
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-0.5">
+          <div class="flex justify-between font-bold">
+            <span class="text-accent">${s.eventType}</span>
+            <span class="text-ink-muted">${s.sentAt}</span>
+          </div>
+          <p class="text-ink-dark">${s.message}</p>
+          <p class="text-[10px] font-mono text-ink-muted">Recipient: +91 ${s.recipientPhone} (${s.recipientUserId})</p>
+        </div>
+      `).join('');
+    }
+
+    function renderBloodDistribution(analytics) {
+      const container = document.getElementById('bloodPoolBreakdown');
+      const total = analytics.totalUsers || 1;
+      container.innerHTML = Object.entries(analytics.bloodDistribution).map(([type, count]) => {
+        const pct = analytics.totalUsers === 0 ? 0 : Math.round((count / total) * 100);
+        return `
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span class="font-bold text-ink-dark">${type}</span>
+              <span class="text-ink-muted font-semibold">${count} user(s) (${pct}%)</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
+              <div class="h-full bg-primary rounded-full transition-all duration-300" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      updateFormEscalationPreview();
+      renderAuthGateOrApp();
+    });
+  </script>
+</body>
+</html>
